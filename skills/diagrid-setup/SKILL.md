@@ -57,6 +57,11 @@ example with `codex -c sandbox_workspace_write.network_access=true`.
 You cannot do the sign-in for the user. Ask them to do it, and once they say it is done,
 call `diagrid_whoami` again. Tools appear when it finishes.
 
+A non-interactive session (`claude -p`, CI) has no browser, so the sign-in cannot happen
+there. Say so and stop. Do not switch to the Diagrid CLI to do the work instead, even if
+it is already signed in: these skills do not cover it, and it may point at a different
+environment.
+
 The sign-in must be granted the scopes `catalyst:read catalyst:write offline_access`. The
 authorization server does not accept dynamic registration, so a client that tries to
 register itself fails. Each client in the table signs in with its registered client ID
