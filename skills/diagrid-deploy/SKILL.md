@@ -60,7 +60,13 @@ call again with the same arguments and the token only after they agree.
 Do this before designing a topology, not after building one. Every cap here is enforced
 at create time, so the cost of discovering one late is a redesign rather than a retry.
 
-- `diagrid_get_usage` reports `used` and `limit` per key.
+- `diagrid_get_usage` reads per-region caps from two places. The limit is under
+  `plan_details.limit_scopes[]`, in the entry whose `scope` is the region's kind
+  (`catalyst.per_cloud_region`, or `catalyst.per_private_region` for a private
+  region). The usage is under `usage.scopedUsage[]`, in the entry for that scope and
+  the region you are deploying to. Compare those two. The top-level `plan_details.limits` can
+  show a different `number_of_appids`; for a per-region key it is not the cap that is
+  enforced.
 - `diagrid_get_metrics` reads request rates, error rates and consumption for a project
   or a single app, agent or MCP server.
 
@@ -107,7 +113,7 @@ before you start the app again.
 
 ### At a cap already
 
-When `diagrid_get_usage` shows `used` equal to `limit` for something you need, stop
+When the usage for a cap you need has reached its limit (section 1), stop
 before creating anything and say which cap it is, with both numbers. List what uses it:
 for identities, `diagrid_list_apps`, `diagrid_list_agents` and `diagrid_list_mcp_servers`
 in each project, with each one's status. Then ask the user which way to go: delete
