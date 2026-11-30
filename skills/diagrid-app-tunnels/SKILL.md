@@ -88,7 +88,8 @@ diagrid dev run --project <project> --id <app-id> --app-port <port> --yes -- <co
   it; read the app's output first.
 - The app's own settings go in two ways. **Secrets** (an LLM key, say) go in a
   gitignored `.env` that the command itself loads:
-  `-- sh -c 'set -a; . ./.env; set +a; exec <command>'`. Never let a `.env` override the
+  `-- sh -c 'set -a; . ./.env; set +a; exec <command>'`. Check that it is ignored
+  (`git check-ignore .env`) and tell the user if it is not. Never let a `.env` override the
   four values `dev run` injects. `-e NAME=value`, repeatable, is for **non-secret**
   values only: it puts the value in the command line, the process list and the
   transcript.
@@ -167,15 +168,19 @@ run file (`apps:` with `appID`, `appPort`, `command`, `env`). Then run
 **Proving a request arrives.** With the tunnel open, send one request through Diagrid:
 
 ```
-diagrid call invoke post <app-id>.<path> --id <app-id> -p <project> -d '<json>'
+diagrid call invoke post <app-id>.<path> --id <app-id> -p <project> -d '<json>' -o json
 ```
 
 `<path>` is the route the process serves, without the leading slash (`run` for
 `POST /run`); in `call invoke`, `-p` is the project. The request goes through Diagrid
 under that App ID, so the process's own log shows it arriving. The CLI gives up after
 about 10 seconds and retries, so a slower request fails with `Client.Timeout exceeded`
-and reaches the process two or three times. Keep the test request quick, and read the
-process's log for the answer rather than repeating the call.
+and reaches the process two or three times. Keep the test request quick, and do not
+repeat the call to see the answer.
+
+The process's answer is in the `data` field of the `-o json` output; without `-o json` the
+CLI prints only the status code, and most processes do not log their answers. **Never add
+`-v`**: it prints a curl command that carries the API token.
 
 ## 4. App to app: service invocation between two local apps
 
@@ -304,8 +309,8 @@ until `diagrid_list_app_tunnels` no longer lists the App ID (section 3). Do not 
 ## Rules
 
 - **The CLI is for tunnels only:** `diagrid version`, `login`, `whoami`, `dev` and
-  `listen`. Create, grant, read and delete through the `diagrid_*` tools, as every other
-  skill does.
+  `listen`, plus `call invoke` to prove a request arrives. Create, grant, read and delete
+  through the `diagrid_*` tools, as every other skill does.
 - **Never use a public tunnel or a public URL** to let Diagrid reach a process on this
   machine.
 - **Create the `Agent` or `MCPServer` before running `dev run` on its name.**
