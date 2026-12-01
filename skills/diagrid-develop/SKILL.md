@@ -40,6 +40,9 @@ Where a tool asks for or returns `appId`, it means that identity's name. Read it
 resource's `status.appIds` (the get tools include it). For an agent registered from your
 own code, it's the `appId` on its registry record.
 
+An agent the user already wrote, to run as it is, is an `Agent`, not an `App`: follow
+"An agent the user already has" in `diagrid-deploy` instead of this section.
+
 1. `diagrid_get_app` for the project and the app name. If it exists and is `ready`, go
    on.
 2. If it does not exist, create it with `diagrid_apply`: read
