@@ -13,6 +13,10 @@ Order matters throughout, and not as a matter of taste — several of the constr
 leave a resource *permanently* broken when taken out of order, with no error at the moment
 you got it wrong. Read sections 1 and 3 before creating anything.
 
+**Check the language first.** If the app's manifest is `Cargo.toml`, stop before creating
+anything: the Rust Dapr SDK cannot connect to Diagrid, because it has no TLS and no API
+token. Say so, and do not patch the SDK or write a proxy to fill the gap.
+
 ## How to deploy: `diagrid_apply`
 
 Every create and change goes through `diagrid_apply`. You send manifests, and it
@@ -271,8 +275,8 @@ reads, and do not wrap commands in `timeout`, which macOS does not have.
 **Ready is not one field.** Diagrid's own readiness check requires the identity's status to
 be `ready` **and** its API token to be present; a status of `ready` with no token yet is
 not usable, and that is the state a caller most often reports as "it says ready but
-nothing works". No read tool returns the API token; only `diagrid_get_connection`
-does (see `diagrid-develop` section 3).
+nothing works". No read tool returns the API token. `dev run` injects it into the
+process it starts (see `diagrid-develop` section 3).
 
 The status vocabulary is `ready`, `pending`, `processing`, `provisioning`, `updating`,
 `deleting`, `deleted`, `error`, `unknown` — but the set is not closed and the API declares
@@ -313,9 +317,10 @@ one behind an app tunnel, use the CLI call in `diagrid-app-tunnels` ("Proving a 
 arrives"). Publishing a test message and reading state back are not available over MCP
 yet; say so rather than claiming you checked them.
 
-The API token of an app, agent or MCP server is the credential for that identity. No read tool returns it; only
-`diagrid_get_connection` does (see `diagrid-develop` section 3). Do not ask the user
-to paste one, and do not write one into a summary, a file or a commit.
+The API token of an app, agent or MCP server is the credential for that identity. Start
+the user's process with `dev run`, which injects the token so it never passes
+through your session (see `diagrid-develop` section 3). Do not ask the user to paste
+one, and do not write one into a summary, a file, a command line or a commit.
 
 ## 6. Hand back a link so the user can see it
 

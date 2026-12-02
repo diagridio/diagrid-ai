@@ -1,6 +1,6 @@
 ---
 name: diagrid-develop
-description: Run an app or agent locally against Diagrid — get its connection with diagrid_get_connection, start it, trigger runs, and crash and restart it to watch a workflow resume. Use for local runs, a crash-and-recover demo, or a worker that never connects.
+description: Run an app or agent locally against Diagrid — start it under dev run so its connection is injected, trigger runs, and crash and restart it to watch a workflow resume. Use for local runs, a crash-and-recover demo, or a worker that never connects.
 ---
 
 # The local development loop
@@ -10,6 +10,10 @@ real Diagrid sidecar, and able to see what it did. A loop that requires a redepl
 edit is not this loop; if you find yourself recreating resources to test a code change,
 something above is wrong.
 
+**Check the language first.** If the app's manifest is `Cargo.toml`, stop before creating
+anything: the Rust Dapr SDK cannot connect to Diagrid, because it has no TLS and no API
+token. Say so, and do not patch the SDK or write a proxy to fill the gap.
+
 Everything here goes through the Diagrid MCP server, the `diagrid_*` tools. If they are
 missing or refuse with `NOT_AUTHENTICATED`, the `diagrid-setup` skill covers it.
 
@@ -18,7 +22,7 @@ missing or refuse with `NOT_AUTHENTICATED`, the `diagrid-setup` skill covers it.
 | Frequency | Step | How |
 | --- | --- | --- |
 | Once per app | Make sure the App ID exists, with its components | `diagrid_get_app`, else `diagrid_apply` (section 2) |
-| Every run of the process | Get the connection values and start the process with them | `diagrid_get_connection` (section 3) |
+| Every run of the process | Start the process under `dev run`, which injects its connection | `dev run` (section 3) |
 | Every iteration | Trigger a run and read what happened | `diagrid_start_workflow`, `diagrid_get_workflow_run` (section 4) |
 
 What survives an iteration: the app and its identity, its API token, the components, the
@@ -66,48 +70,39 @@ and stop.
 
 ## 3. Running the app locally
 
-The app runs as the user's own process with three values in its environment. Diagrid
-hands them out through one tool.
+The app runs as the user's own process with three values in its environment:
+`DAPR_API_TOKEN`, `DAPR_GRPC_ENDPOINT` and `DAPR_HTTP_ENDPOINT`. The token is a live
+credential for the App ID.
 
 1. Make sure the App ID exists (section 2).
-2. Call `diagrid_get_connection` for that project and App ID. For an agent or an MCP
-   server, pass the App ID behind it: one tool serves all three. It returns
-   `DAPR_API_TOKEN`, `DAPR_GRPC_ENDPOINT` and `DAPR_HTTP_ENDPOINT`. It is a
-   write-consent tool and its calls are audited, so the client may ask the user to
-   approve it.
-3. Start the process (the app, agent or MCP server) with those three values in its
-   environment, in whichever of these ways your shell tool allows. Run it yourself, in
-   the background:
-   - **Inline on the command:**
-
-     ```
-     DAPR_API_TOKEN=<token> DAPR_GRPC_ENDPOINT=<grpc> DAPR_HTTP_ENDPOINT=<http> APP_ID=<app-id> uv run main.py
-     ```
-
-   - **A `.env` file in the app's folder.** The quickstart samples don't read `.env`
-     themselves, so load it into the process's environment when you start it: with
-     `uv run --env-file .env main.py`, or with `set -a; . ./.env; set +a` in the same shell
-     before the run command. Make sure `.env` is listed in `.gitignore`, and add it if it
-     isn't.
-   - **Your tool's own environment option**, if it has one.
-
-   Use the user's own run command in place of `uv run main.py`, and the app's own port
-   or server flags if it has any (a web app started with `uv run uvicorn main:app
-   --port 5001` for example). A pure workflow worker dials Diagrid outbound and needs
-   no inbound port.
+2. Start the process (the app, agent or MCP server) under `dev run`, with the user's own
+   run command after `--`. Load `diagrid-app-tunnels` and follow its section 3 for the
+   command and flags. `dev run` fetches the three values and injects them into the
+   process, so the token never passes through your session. A pure workflow worker dials
+   Diagrid outbound: leave `--app-port` off, and no tunnel opens. An app that runs a
+   server Diagrid must call needs `--app-port`. For an agent or an MCP server, use the
+   App ID behind it. Run it in the background and keep its output.
 
    Note the process ID. Once you have checked the run, stop the process, unless the user
    wants it kept running. A process started in the background can outlive the session.
    If it keeps running, tell the user that it is running, its process ID, and the command
-   that stops it (`kill <pid>`).
+   that stops it (`kill -INT <pid>`).
+3. **Do not call `diagrid_get_connection` to start a process.** It puts the token in your
+   session, and every way of passing it on from there leaves it somewhere: inline on the
+   command it is in the transcript and the process list, and in a file it is on disk.
+   Clients that guard credentials block writing it to a file, and the usual fallback is the
+   token inline, which is worse. Use the tool only when `dev run` cannot work: the
+   CLI is missing or not signed in, or the process must start some other way
+   (a debugger, an IDE run configuration). Then say that the token will be in the
+   session, pass it through your tool's own environment option if it has one, and never
+   write it into the repo.
 4. **These are local-dev values, not production secrets.** A deployed app gets its own
    injected by the platform. Never paste `DAPR_API_TOKEN` into the chat, a pull request,
    an issue or a commit, and do not print it back to check it (`echo`, `env`, `cat .env`).
-   Beyond that it needs no special handling.
-5. On a crash or a restart, reuse the same environment. If the token is no longer in hand,
-   call the tool again.
-6. If `diagrid_get_connection` is missing or refused, say that it is unavailable to
-   this role or server, and stop. There is no other route to these values.
+5. On a crash or a restart, run the same `dev run` command again.
+6. If `dev run` refuses the App ID, or `diagrid_get_connection` is missing or refused
+   when you need it, say that the connection is unavailable to this role or server, and
+   stop. There is no other route to these values.
 7. If the process cannot reach Diagrid or a package registry from inside a sandbox, ask
    the user to allow network access before reporting the run as blocked. Codex's default
    sandbox has no network; `codex -c sandbox_workspace_write.network_access=true` allows
@@ -124,8 +119,8 @@ Two things about the worker process itself:
   health-checked app endpoint on its App ID, with nothing listening blocks every workflow
   start (section 7).
 - **An app that Diagrid must call into** (service invocation, pub/sub delivery, an agent
-  endpoint, the MCP server behind an `MCPServer`) needs an app tunnel as well, and these
-  three values do not open one. The `diagrid-app-tunnels` skill covers it. Never use a
+  endpoint, the MCP server behind an `MCPServer`) needs an app tunnel as well: `dev run`
+  opens one only with `--app-port`. The `diagrid-app-tunnels` skill covers it. Never use a
   public tunnel instead. `diagrid_list_app_tunnels` lists the tunnels open on the
   project, so you can see whether Diagrid currently reaches a local process.
 - **An app or agent that calls an MCP server** calls it through its own sidecar, at
@@ -265,9 +260,10 @@ Two quieter failure modes with no error to search for:
   went. If it fails, follow `diagrid-setup` and write nothing.
 - **Do not create a project.** Use `default`, and check the project name before the first
   call of a session.
-- **Set the connection values inline, in a gitignored `.env`, or through your tool's
-  environment option**, and never paste `DAPR_API_TOKEN` into chat, a pull request, an
-  issue or a commit.
+- **Start the process with `dev run`** (`diagrid-app-tunnels` section 3), so the CLI
+  injects the connection. Fetch it with `diagrid_get_connection` only when `dev run`
+  cannot work (section 3), and never paste `DAPR_API_TOKEN` into chat, a pull request,
+  an issue or a commit.
 - **Do not fall back to anything else when a tool is missing or refused.** Say it is
   unavailable to this role or server, and stop.
 - **Say which source a line came from.** Your process, the run and the sidecar log fail
