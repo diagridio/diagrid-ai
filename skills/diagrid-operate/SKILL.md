@@ -221,9 +221,16 @@ themselves.
 a project or to one app, agent or MCP server. Use it before proposing a design that adds
 resources — headroom is cheaper to check than to discover.
 
-`diagrid_get_usage` reports `used` and `limit` per key across the organization. Limits
-are scoped, not global: `catalyst.per_cloud_region` and `catalyst.per_private_region` are
-enforced **per region**, so usage arrives as one entry per scope and region. Summing
+`diagrid_get_usage` reads per-region caps from two places. The limit is under
+`plan_details.limit_scopes[]`, in the entry whose `scope` is the region's kind
+(`catalyst.per_cloud_region`, or `catalyst.per_private_region` for a private
+region). The usage is under `usage.scopedUsage[]`, in the entry for that scope and
+the region you are asked about. Compare those two. The top-level `plan_details.limits` can
+show a different `number_of_appids`; for a per-region key it is not the cap that is
+enforced.
+
+Limits are scoped, not global: `catalyst.per_cloud_region` and
+`catalyst.per_private_region` are enforced **per region**, so usage arrives as one entry per scope and region. Summing
 across regions, or reading one region's entry as the organization total, produces a wrong
 headroom number.
 
