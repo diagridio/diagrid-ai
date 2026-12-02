@@ -1,30 +1,20 @@
----
-name: diagrid-agent-harness
-description: Make a hand-written agent loop durable on Diagrid with Dapr Workflows — the loop becomes the workflow, each LLM call and each tool call its own activity. Use for a custom agent harness or a raw model-API tool loop no framework adapter covers.
----
+# Bring your own agent loop (BYOA)
 
-# Make a hand-written agent loop durable
+The route when no adapter covers the agent: the user's own loop — their prompt, their
+tools, their model call — becomes a Dapr Workflow, where every model call and every tool
+call is its own activity. Nothing here depends on where the Dapr sidecar runs; the same
+code runs against a local sidecar, on Kubernetes or on Diagrid.
 
-Goal: end this skill with the user's own agent loop — their prompt, their tools, their
-model call — running as a Dapr Workflow, where every model call and every tool call is
-its own activity. And with proof: a worker killed in the middle of a tool call resumes at
-that tool, and the model is not asked again for a turn it already answered. A loop that
-only survives when nothing crashes has gained nothing.
+The loop needs the Dapr Workflow SDK for its language and no Diagrid package. Load the
+language file for the repository (the table at the end) together with this one.
 
-Nothing here depends on where the Dapr sidecar runs. The same code runs against a local
-sidecar, on Kubernetes or on Diagrid; section 13 is the only part specific to Diagrid.
+## 1. The loop must be one you can split
 
-## 1. This skill, or an adapter?
-
-This skill is for a loop the user wrote: code that calls a model API directly —
-Anthropic, OpenAI, Bedrock, a local model — reads the tool calls out of the reply, runs
-them, appends the results and calls again.
-
-| What the user has | Go to |
-| --- | --- |
-| A framework with a Diagrid adapter — the 11 Python frameworks, Microsoft Agent Framework, Spring AI, langchaingo, Eino, Mastra | `diagrid-agent-scaffold`. The adapter already does this mapping for that framework; hand-rolling it again is duplicate work with new bugs |
-| Their own loop, or a framework with no adapter whose loop they are willing to take over | This skill |
-| Fixed steps with a model called inside some of them, and no step chosen by the model | `diagrid-workflow-scaffold` — that is a workflow, not an agent loop |
+BYOA is for a loop the user wrote, or one they are willing to take over: code that calls
+a model API directly — Anthropic, OpenAI, Bedrock, a local model — reads the tool calls
+out of the reply, runs them, appends the results and calls again. A framework that has an
+adapter does not come here: the adapter already does this mapping, and hand-rolling it
+again is duplicate work with new bugs.
 
 A loop you cannot split cannot be made durable from outside. A framework's `run()`, an
 SDK's tool runner, or an agent SDK's query loop makes every model call and tool call
@@ -251,15 +241,26 @@ so keep tool signatures backward compatible or version the tool name.
 The loop needs the Dapr Workflow SDK for its language and no Diagrid package:
 `dapr-ext-workflow`, `@dapr/dapr`, `github.com/dapr/durabletask-go`, `Dapr.Workflow` or
 `io.dapr:dapr-sdk-workflows`. The language files of `diagrid-workflow-scaffold` have the versions
-and the coordinate traps. Any Dapr 1.18 sidecar runs it. On a laptop that is `dapr init`
-once, then the worker under `dapr run --app-id <app-id> -- <run command>` with no app
-port: a worker dials its sidecar and polls for work, so it has nothing to listen on.
+and the coordinate traps. On Diagrid, run the worker with the connection values from
+`diagrid-develop` section 3; no local sidecar is involved. Without Diagrid, any Dapr 1.18
+sidecar runs it: `dapr init` once, then the worker under
+`dapr run --app-id <app-id> -- <run command>` with no app port. Either way a worker dials
+its sidecar and polls for work, so it has nothing to listen on.
 
-The kill test is the acceptance test, and it needs nothing but the worker and the SDK's
-workflow client:
+**An agent whose interface is an HTTP route keeps it.** Run the worker in the same process
+as the server: start it when the server starts, and have the route schedule the run with
+an instance id of its own, then wait for it. A crash drops the open request even though
+the run resumes, so return that id to the caller and add a route that reads the run back
+with the workflow client.
 
-1. Give the agent a slow tool that logs when it starts and when it finishes, with its
-   idempotency key and its process id.
+The kill test is the proof that the loop is durable. It is opt-in: offer it once the
+first run succeeds, and run it when the user asks for it or accepts. It needs nothing but
+the worker and the SDK's workflow client:
+
+1. Make one tool slow enough to kill it mid-call, and log when it starts and when it
+   finishes, with its idempotency key and its process id. When the user asked to keep
+   their tools as they are, put the delay behind an environment variable that is off by
+   default.
 2. Start a run from code with the workflow client — "Start a run from code" in the
    language file — naming the instance yourself.
 3. While the slow tool runs, kill the worker with `kill -9`, then start it again.
@@ -273,19 +274,6 @@ showed up under the base Python's path and the kill pattern missed it. If the mo
 called again for a turn it already answered, the loop is not durable and the work is not
 finished; look for a boundary coarser than section 3 allows.
 
-## 13. On Diagrid
-
-Nothing above changes on Diagrid: the harness code is identical, and the worker only
-needs the sidecar's address and token in its environment. `diagrid-develop` covers
-connecting it and starting runs, and `diagrid-operate` and `diagrid-debug` read runs
-back.
-
-One difference changes what you can see. At the default data-sharing level Diagrid's MCP
-tools withhold every `input`, `output` and `customStatus` — removed, not returned empty —
-so a model reply or a tool result that is absent there was not shared, not missing. Never
-report it as "the model returned nothing". The kill test's evidence stays in the worker's
-own log either way.
-
 ## Language files
 
 Load the one for the language the repository is written in — detect it, do not ask:
@@ -294,11 +282,11 @@ Load the one for the language the repository is written in — detect it, do not
 
 | Language | File | Verified with |
 | --- | --- | --- |
-| Python | [reference/python.md](reference/python.md) | `dapr-ext-workflow` 1.18.3, and the Anthropic SDK 1.9.0 for the model call |
-| TypeScript | [reference/typescript.md](reference/typescript.md) | `@dapr/dapr` 3.18.0 |
-| Go | [reference/go.md](reference/go.md) | `github.com/dapr/durabletask-go` v0.14.0, `github.com/dapr/go-sdk` v1.15.0 |
-| .NET | [reference/dotnet.md](reference/dotnet.md) | `Dapr.Workflow` 1.18.5 |
-| Java | [reference/java.md](reference/java.md) | `io.dapr:dapr-sdk-workflows` 1.18.1 |
+| Python | [reference/python.md](byoa/python.md) | `dapr-ext-workflow` 1.18.3, and the Anthropic SDK 1.9.0 for the model call |
+| TypeScript | [reference/typescript.md](byoa/typescript.md) | `@dapr/dapr` 3.18.0 |
+| Go | [reference/go.md](byoa/go.md) | `github.com/dapr/durabletask-go` v0.14.0, `github.com/dapr/go-sdk` v1.15.0 |
+| .NET | [reference/dotnet.md](byoa/dotnet.md) | `Dapr.Workflow` 1.18.5 |
+| Java | [reference/java.md](byoa/java.md) | `io.dapr:dapr-sdk-workflows` 1.18.1 |
 
 Every file holds the same harness — `load_agent`, `call_llm`, `run_tool`, the loop, the
 approval wait and the session workflow — and each was run against a Dapr 1.18.1 sidecar
@@ -322,7 +310,7 @@ other four take the harness's existing model client behind a one-method interfac
   the denied, the unknown and the exhausted ones.
 - **Key side effects on `<instance-id>:<tool-call-id>`**, passed in the input.
 - **No secrets in inputs.** Every input and output is persisted and printable.
-- **Do not stop at a run that completes.** Kill one mid-tool and check the process ids.
+- **The kill test is the proof, and it is opt-in.** Run it when the user asks for it or
+  accepts the offer; when it runs, kill mid-tool and check the process ids.
 - For determinism in general use `diagrid-workflow-determinism`; for the write side of a
-  tool, `diagrid-activity-idempotency`; for a framework with an adapter,
-  `diagrid-agent-scaffold`; to run the worker on Diagrid, `diagrid-develop`.
+  tool, `diagrid-activity-idempotency`.
