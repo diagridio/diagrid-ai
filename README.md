@@ -108,7 +108,7 @@ organization; the `diagrid-app-tunnels` skill checks that both match.
 
    ```toml
    [mcp_servers.diagrid.http_headers]
-   X-Diagrid-Plugin-Version = "0.12.3"
+   X-Diagrid-Plugin-Version = "0.13.0"
    ```
 
 3. **Sign in.**
@@ -139,7 +139,7 @@ organization; the `diagrid-app-tunnels` skill checks that both match.
        "diagrid": {
          "type": "http",
          "url": "https://mcp.cloud.r1.diagrid.io/mcp",
-         "headers": { "X-Diagrid-Plugin-Version": "0.12.3" },
+         "headers": { "X-Diagrid-Plugin-Version": "0.13.0" },
          "oauthClientId": "copilot-cli",
          "tools": ["*"]
        }
@@ -168,7 +168,7 @@ organization; the `diagrid-app-tunnels` skill checks that both match.
        "diagrid": {
          "type": "http",
          "url": "https://mcp.cloud.r1.diagrid.io/mcp",
-         "headers": { "X-Diagrid-Plugin-Version": "0.12.3" },
+         "headers": { "X-Diagrid-Plugin-Version": "0.13.0" },
          "oauth": { "clientId": "vscode" }
        }
      }
@@ -229,7 +229,7 @@ so clients with a registry-backed server gallery can find it there. The earlier 
 
 CI runs the real installer for Claude Code, Codex and Copilot on every pull request and
 checks that every skill in `skills/` lands. Loading was checked by hand in each client
-with 10 skills, before `diagrid-app-tunnels`, `diagrid-agent-harness` and
+with 10 skills, before `diagrid-app-tunnels`, `diagrid-agent-durability` and
 `diagrid-mcp-on-behalf-of` were added, and
 has not yet been re-checked with all 13. If you get Codex or Copilot to answer a
 Diagrid question, please [report it](#feedback) with the wording you used and which
@@ -347,8 +347,7 @@ find yourself having to, that's a bug worth reporting (see [Feedback](#feedback)
 | `diagrid-setup` | Connect this session to Diagrid and confirm it works |
 | `diagrid-workflow-scaffold` | Add a Dapr Workflow — orchestrator, activities, project wiring |
 | `diagrid-workflow-from-diagram` | Turn a flowchart, sequence diagram, BPMN file or whiteboard photo into a workflow |
-| `diagrid-agent-scaffold` | Stand up a Durable Agent as your own app, fronted by a Diagrid agent |
-| `diagrid-agent-harness` | Make your own agent loop durable — every model call and tool call its own activity |
+| `diagrid-agent-durability` | Make an agent survive crashes — through its framework's adapter, or your own loop with every model call and tool call its own activity |
 | `diagrid-develop` | The edit → rerun → observe loop against live Diagrid infrastructure |
 | `diagrid-app-tunnels` | Let Diagrid call into a process on your machine: app to app invocation, pub/sub delivery, an agent calling an MCP server you run locally |
 | `diagrid-deploy` | Move an application from your laptop into Diagrid |
