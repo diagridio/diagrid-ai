@@ -26,7 +26,7 @@
 # The check also fails if a coordinate-shaped string appears in a skill code span
 # without a line here, so this file cannot quietly fall out of step with skills/.
 
-pypi   diagrid                                         0.5.0
+pypi   diagrid                                         0.5.4
 pypi   dapr                                            >=1.19.0
 pypi   dapr-ext-workflow                               -
 
@@ -37,7 +37,7 @@ npm    @dapr/durabletask-js                            -
 npm    @mastra/core                                    -
 npm    @dapr/workflow                                  absent
 
-nuget  Diagrid.AI.Microsoft.AgentFramework             1.2.0
+nuget  Diagrid.AI.Microsoft.AgentFramework             1.2.1
 nuget  Dapr.Workflow                                   >=1.19.1
 nuget  Diagrid.AI.Identity                             >=1.2.0
 nuget  Diagrid.Agents.Workflow                         absent

@@ -337,6 +337,20 @@ the `yield`, not `Exception`, so a real bug in the body still fails the run loud
 **Custom status is a string.** `set_custom_status` takes `str`; serialize a dict yourself,
 as `wait_for_approval` does.
 
+## OpenAI instead of Anthropic
+
+The code above uses the Anthropic SDK. For an agent on OpenAI Chat Completions, the loop
+is the same and these pieces change:
+
+| Anthropic, above | OpenAI Chat Completions |
+| --- | --- |
+| `anthropic.Anthropic(max_retries=0)` | `openai.OpenAI(max_retries=0)` |
+| `stop_reason == "tool_use"` | `choices[0].finish_reason == "tool_calls"` |
+| `tool_use` blocks in `content` | `choices[0].message.tool_calls`, each with `id`, `function.name` and `function.arguments`, a JSON string to parse |
+| One user message holding every `tool_result` | The assistant message as it came back, then one `{"role": "tool", "tool_call_id": ..., "content": ...}` message per call |
+| Store blocks with `to_dict(mode="json")` | Store the message with `model_dump(mode="json", exclude_unset=True)` |
+| `anthropic.APIConnectionError`, `anthropic.APIStatusError` | `openai.APIConnectionError`, `openai.APIStatusError`, with the same status-code rule as `call_llm` |
+
 ## MCP tools
 
 An MCP tool is a tool: call your MCP client inside `run_tool`, like any other. On Dapr
