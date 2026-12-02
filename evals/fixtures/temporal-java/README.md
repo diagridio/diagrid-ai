@@ -48,7 +48,18 @@ mvn verify -Ddaprd.image=$IMAGE -Dplacement.image=$IMAGE -Dscheduler.image=$IMAG
 The scheduler keeps its data on a tmpfs, so a run writes nothing to the Docker disk except
 container logs. Each test class writes the sidecar log to `target/daprd-<app-id>.log`.
 
-CI runs all six projects in `.github/workflows/temporal-fixtures.yaml`.
+The Temporal tests run on Temporal's in-process test server, which skips timers and retry
+backoff. To run them on a real Temporal server instead, point them at it:
+
+```bash
+temporal server start-dev --headless          # in another terminal
+mvn verify -Dtemporal.address=127.0.0.1:7233
+```
+
+Each test then uses its own task queue and workflow IDs, and waits real time. All nine
+pass on Temporal Server 1.32.2 with the same results as on the test server.
+
+CI runs all six projects in `.github/workflows/temporal-fixtures.yaml`, on the test server.
 
 ## License
 

@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import io.temporal.client.WorkflowException;
 import io.temporal.client.WorkflowOptions;
 import io.temporal.failure.ApplicationFailure;
-import io.temporal.testing.TestWorkflowEnvironment;
 import io.temporal.worker.Worker;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -24,6 +23,9 @@ import org.junit.jupiter.api.Test;
  * Behaviour of the original sample on Temporal's in-process test server. The Dapr port's
  * TripBookingIT asserts the same sequences, so keep the expected lists identical on both sides.
  *
+ * <p>Runs on the in-process test server by default, or on a real server with
+ * -Dtemporal.address=host:port (see {@link TemporalTestEnv}).
+ *
  * <p>The upstream bookFlight always fails, so the happy path needs a test activity whose flight
  * booking succeeds. The failure path uses the upstream behaviour: a non-retryable failure.
  */
@@ -36,9 +38,11 @@ public class TripBookingParityTest {
     final Map<String, AtomicInteger> attempts = new ConcurrentHashMap<>();
     final Map<String, Integer> failFirst = new ConcurrentHashMap<>();
     volatile boolean flightFailsLikeUpstream = false;
+    final long start = System.currentTimeMillis();
 
     private String record(String method, String requestId, String name) {
       calls.add(method);
+      System.out.println("TIMELINE " + method + " +" + (System.currentTimeMillis() - start) + "ms");
       requestIds.put(method, requestId);
       int attempt = attempts.computeIfAbsent(method, k -> new AtomicInteger()).incrementAndGet();
       if (attempt <= failFirst.getOrDefault(method, 0)) {
@@ -83,27 +87,27 @@ public class TripBookingParityTest {
     }
   }
 
-  private TestWorkflowEnvironment env;
+  private TemporalTestEnv env;
   private RecordingActivities activities;
   private TripBookingWorkflow workflow;
 
   @BeforeEach
   void setUp() {
-    env = TestWorkflowEnvironment.newInstance();
-    Worker worker = env.newWorker(TripBookingClient.TASK_QUEUE);
+    env = new TemporalTestEnv(TripBookingClient.TASK_QUEUE);
+    Worker worker = env.newWorker();
     worker.registerWorkflowImplementationTypes(TripBookingWorkflowImpl.class);
     activities = new RecordingActivities();
     worker.registerActivitiesImplementations(activities);
     env.start();
     workflow =
-        env.getWorkflowClient()
+        env.client()
             .newWorkflowStub(
                 TripBookingWorkflow.class,
-                WorkflowOptions.newBuilder().setTaskQueue(TripBookingClient.TASK_QUEUE).build());
+                WorkflowOptions.newBuilder().setTaskQueue(env.taskQueue()).build());
   }
 
   @AfterEach
-  void tearDown() {
+  void tearDown() throws InterruptedException {
     env.close();
   }
 

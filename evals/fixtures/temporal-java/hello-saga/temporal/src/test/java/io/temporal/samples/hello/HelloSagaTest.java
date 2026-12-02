@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.temporal.client.WorkflowClient;
 import io.temporal.client.WorkflowOptions;
-import io.temporal.testing.TestWorkflowEnvironment;
 import io.temporal.worker.Worker;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -20,6 +19,9 @@ import org.junit.jupiter.api.Test;
  * Behaviour of the original sample on Temporal's in-process test server. The Dapr port's
  * HelloSagaIT asserts the same sequences, so keep the expected lists identical on both sides.
  *
+ * <p>Runs on the in-process test server by default, or on a real server with
+ * -Dtemporal.address=host:port (see {@link TemporalTestEnv}).
+ *
  * <p>The sample always takes its failure path: it throws "some error" after the two steps on
  * purpose, then compensates in reverse. So the plain run is both the happy path and the
  * compensation path. The lambda compensation ("Other compensation logic") is not an activity
@@ -32,9 +34,11 @@ public class HelloSagaTest {
     final List<String> calls = Collections.synchronizedList(new ArrayList<>());
     final Map<String, AtomicInteger> attempts = new ConcurrentHashMap<>();
     final Map<String, Integer> failFirst = new ConcurrentHashMap<>();
+    final long start = System.currentTimeMillis();
 
     private void record(String call) {
       calls.add(call);
+      System.out.println("TIMELINE " + call + " +" + (System.currentTimeMillis() - start) + "ms");
       int attempt = attempts.computeIfAbsent(call, k -> new AtomicInteger()).incrementAndGet();
       if (attempt <= failFirst.getOrDefault(call, 0)) {
         throw new IllegalStateException("injected failure of " + call + ", attempt " + attempt);
@@ -52,13 +56,13 @@ public class HelloSagaTest {
     }
   }
 
-  private TestWorkflowEnvironment env;
+  private TemporalTestEnv env;
   private RecordingActivity activities;
 
   @BeforeEach
   void setUp() {
-    env = TestWorkflowEnvironment.newInstance();
-    Worker worker = env.newWorker(HelloSaga.TASK_QUEUE);
+    env = new TemporalTestEnv(HelloSaga.TASK_QUEUE);
+    Worker worker = env.newWorker();
     worker.registerWorkflowImplementationTypes(
         HelloSaga.SagaWorkflowImpl.class,
         HelloSaga.ChildWorkflowOperationImpl.class,
@@ -69,16 +73,16 @@ public class HelloSagaTest {
   }
 
   @AfterEach
-  void tearDown() {
+  void tearDown() throws InterruptedException {
     env.close();
   }
 
   private void runWorkflow() {
-    WorkflowClient client = env.getWorkflowClient();
+    WorkflowClient client = env.client();
     HelloSaga.SagaWorkflow workflow =
         client.newWorkflowStub(
             HelloSaga.SagaWorkflow.class,
-            WorkflowOptions.newBuilder().setTaskQueue(HelloSaga.TASK_QUEUE).build());
+            WorkflowOptions.newBuilder().setTaskQueue(env.taskQueue()).build());
     // The workflow returns normally: its catch block compensates and does not rethrow.
     workflow.execute();
   }
