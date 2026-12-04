@@ -359,6 +359,7 @@ find yourself having to, that's a bug worth reporting (see [Feedback](#feedback)
 | `diagrid-debug` | Diagnose why something isn't working |
 | `diagrid-workflow-determinism` | Replay-safety rails for an orchestrator body |
 | `diagrid-activity-idempotency` | Make activities safe to run twice |
+| `diagrid-migrate-temporal` | Rewrite Temporal workflows as Dapr Workflows, one at a time, with a checklist that catches behaviour changes. Java today |
 | `diagrid-mcp-on-behalf-of` | Check which signed-in user is calling your app, and run its MCP tool calls as that user |
 
 Language and framework are **detected, not asked**. There is no `catalyst-workflow-python`
