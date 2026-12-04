@@ -102,7 +102,7 @@ server it just wrote:
 
 ```toml
 [mcp_servers.diagrid.http_headers]
-X-Diagrid-Plugin-Version = "0.13.1"
+X-Diagrid-Plugin-Version = "0.14.1"
 ```
 
 **GitHub Copilot CLI**
@@ -116,7 +116,7 @@ X-Diagrid-Plugin-Version = "0.13.1"
     "diagrid": {
       "type": "http",
       "url": "https://mcp.cloud.r1.diagrid.io/mcp",
-      "headers": { "X-Diagrid-Plugin-Version": "0.13.1" },
+      "headers": { "X-Diagrid-Plugin-Version": "0.14.1" },
       "oauthClientId": "copilot-cli",
       "tools": ["*"]
     }
@@ -134,7 +134,7 @@ Then run `/mcp` inside Copilot and authenticate the server in the browser.
     "diagrid": {
       "type": "http",
       "url": "https://mcp.cloud.r1.diagrid.io/mcp",
-      "headers": { "X-Diagrid-Plugin-Version": "0.13.1" },
+      "headers": { "X-Diagrid-Plugin-Version": "0.14.1" },
       "oauth": { "clientId": "vscode" }
     }
   }
@@ -359,6 +359,7 @@ find yourself having to, that's a bug worth reporting (see [Feedback](#feedback)
 | `diagrid-debug` | Diagnose why something isn't working |
 | `diagrid-workflow-determinism` | Replay-safety rails for an orchestrator body |
 | `diagrid-activity-idempotency` | Make activities safe to run twice |
+| `diagrid-migrate-temporal` | Rewrite Temporal workflows as Dapr Workflows, one at a time, with a checklist that catches behaviour changes. Java today |
 | `diagrid-mcp-on-behalf-of` | Check which signed-in user is calling your app, and run its MCP tool calls as that user |
 
 Language and framework are **detected, not asked**. There is no `catalyst-workflow-python`
