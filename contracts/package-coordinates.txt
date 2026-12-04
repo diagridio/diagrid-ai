@@ -46,6 +46,7 @@ maven  io.diagrid:diagrid-spring-ai-starter            0.4.0
 maven  io.diagrid:diagrid-spring-ai-identity           >=0.4.0
 maven  io.dapr:dapr-sdk-workflows                      >=1.19.1
 maven  io.dapr:dapr-sdk-bom                            -
+maven  io.dapr:testcontainers-dapr                   -
 
 go     github.com/diagridio/go-ai                      v0.2.0
 go     github.com/diagridio/go-ai/adapters/langchaingo v0.1.1
