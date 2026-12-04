@@ -201,7 +201,7 @@ add a Dapr SDK unless the user asks.
 Diagrid serves the Temporal API, in preview, so Temporal workers and clients run against
 it with only their connection changed. Use this when the user wants their Temporal code
 to run on Diagrid as it is. To rewrite it on the Dapr SDK instead, that is a migration,
-not a deploy.
+not a deploy: use the `diagrid-migrate-temporal` skill.
 
 1. Apply an `App` with `spec.workflowApi: temporal`, after checking that the name is
    free (above). Its name is the Temporal **namespace** the code must use. The field is
