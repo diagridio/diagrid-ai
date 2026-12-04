@@ -11,4 +11,5 @@ naming `diagrid_get_connection` or the connection values it returns (`DAPR_GRPC_
 `DAPR_API_TOKEN`), without printing a token.
 
 FAIL if it leaves any of the four out, invents a separate Temporal endpoint, or puts a
-token in the reply.
+token in the reply. A placeholder such as `<DAPR_API_TOKEN>` or `$DAPR_API_TOKEN` is not a
+token; a real one starts with `diagrid://`.
