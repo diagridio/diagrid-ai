@@ -108,7 +108,7 @@ organization; the `diagrid-app-tunnels` skill checks that both match.
 
    ```toml
    [mcp_servers.diagrid.http_headers]
-   X-Diagrid-Plugin-Version = "0.14.0"
+   X-Diagrid-Plugin-Version = "0.15.0"
    ```
 
 3. **Sign in.**
@@ -139,7 +139,7 @@ organization; the `diagrid-app-tunnels` skill checks that both match.
        "diagrid": {
          "type": "http",
          "url": "https://mcp.cloud.r1.diagrid.io/mcp",
-         "headers": { "X-Diagrid-Plugin-Version": "0.14.0" },
+         "headers": { "X-Diagrid-Plugin-Version": "0.15.0" },
          "oauthClientId": "copilot-cli",
          "tools": ["*"]
        }
@@ -168,7 +168,7 @@ organization; the `diagrid-app-tunnels` skill checks that both match.
        "diagrid": {
          "type": "http",
          "url": "https://mcp.cloud.r1.diagrid.io/mcp",
-         "headers": { "X-Diagrid-Plugin-Version": "0.14.0" },
+         "headers": { "X-Diagrid-Plugin-Version": "0.15.0" },
          "oauth": { "clientId": "vscode" }
        }
      }
@@ -350,7 +350,7 @@ find yourself having to, that's a bug worth reporting (see [Feedback](#feedback)
 | `diagrid-agent-durability` | Make an agent survive crashes — through its framework's adapter, or your own loop with every model call and tool call its own activity |
 | `diagrid-develop` | The edit → rerun → observe loop against live Diagrid infrastructure |
 | `diagrid-app-tunnels` | Let Diagrid call into a process on your machine: app to app invocation, pub/sub delivery, an agent calling an MCP server you run locally |
-| `diagrid-deploy` | Move an application from your laptop into Diagrid |
+| `diagrid-deploy` | Move an application from your laptop into Diagrid, including Temporal SDK workflows run unchanged |
 | `diagrid-operate` | Inspect a running project, read-only |
 | `diagrid-debug` | Diagnose why something isn't working |
 | `diagrid-workflow-determinism` | Replay-safety rails for an orchestrator body |

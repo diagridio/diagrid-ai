@@ -28,7 +28,9 @@ Read the build files. This skill ports **Java** today.
 | No Temporal SDK | Stop. This is not a migration: use the workflow scaffold skill |
 
 If the user wants to keep their Temporal code and run it on Diagrid unchanged, this skill
-is the wrong path. Say so in one line and stop.
+is the wrong path: Diagrid serves the Temporal API, and the deploy skill's section
+"Workflows the user already wrote on the Temporal SDK" connects the code as it is. Use
+that instead, and offer this rewrite only if they later want the Dapr SDK.
 
 ## 2. Make it safe to change things
 
