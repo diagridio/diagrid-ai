@@ -1,6 +1,6 @@
 ---
 name: diagrid-deploy
-description: Move an application from a laptop into Diagrid (formerly Catalyst). Covers budgeting headroom, creating the app, agent or MCP server first, attaching connections and topic subscriptions, the order these must be created in, and proving each one came up.
+description: Move an application into Diagrid (formerly Catalyst), including Temporal SDK workflows run unchanged. Covers budgeting headroom, creating the app, agent or MCP server first, attaching connections and subscriptions, their order, and proving each came up.
 ---
 
 # Get an application running in Diagrid
@@ -158,6 +158,7 @@ mean the name is free; the real apply is refused. Pick another name.
 | Your own application, other than an agent | `App` | The app you just made |
 | An agent whose code you run yourself, written with any framework or none | `Agent` | The agent provisions and manages its own |
 | An MCP server | `MCPServer` | The MCP server, likewise |
+| Workflows written on the Temporal SDK, run unchanged | `App` with `spec.workflowApi: temporal` | The app; see "Workflows the user already wrote on the Temporal SDK" |
 
 Read `diagrid_get_resource_schema` for the fields each takes. An `App` takes an
 endpoint and an endpoint token; an `Agent` takes an endpoint and archive settings.
@@ -194,6 +195,64 @@ add a Dapr SDK unless the user asks.
    request arrives"), and report the agent's own answer.
 5. Tell the user that Diagrid reaches the agent only while `dev run` runs, and how to
    stop it.
+
+### Workflows the user already wrote on the Temporal SDK
+
+Diagrid serves the Temporal API, in preview, so Temporal workers and clients run against
+it with only their connection changed. Use this when the user wants their Temporal code
+to run on Diagrid as it is. To rewrite it on the Dapr SDK instead, that is a migration,
+not a deploy: use the `diagrid-migrate-temporal` skill.
+
+1. Apply an `App` with `spec.workflowApi: temporal`, after checking that the name is
+   free (above). Its name is the Temporal **namespace** the code must use. The field is
+   set at creation and never changed: an existing App cannot be switched, so create a new
+   one. Diagrid refuses it unless the project runs workflows, its region supports the
+   Temporal API, and the App is not external. Read the refusal and tell the user which.
+   A project without workflows is refused with "needs a project with managed workflows
+   enabled, or a workflow state store connection": the user turns on the project's
+   managed workflow store, or connects their own. Changing the project is theirs to
+   approve. Give the App no endpoint: Temporal workers poll Diagrid, nothing calls them.
+2. Wait for its App ID to be `ready` (section 5).
+3. Call `diagrid_get_connection` for that App ID. Of what it returns, the Temporal client
+   needs two values. `DAPR_GRPC_ENDPOINT` without its scheme, as `host:443`, is the
+   **address**. `DAPR_API_TOKEN` is the **API key**. Connect with TLS. Keep the token out
+   of chat, as the tool says.
+4. Change only how the code connects: the address, the namespace, the API key and TLS.
+   Workers and workflows stay as they are, and need no Dapr sidecar and no app tunnel.
+   If the code loads its connection with Temporal's environment configuration (Java
+   `ClientConfigProfile.load()`, and its Go and Python counterparts), change no code:
+   set `TEMPORAL_ADDRESS`, `TEMPORAL_NAMESPACE`, `TEMPORAL_API_KEY` and
+   `TEMPORAL_TLS=true` in the environment of the process the user starts. Otherwise, in
+   Java:
+
+   ```java
+   WorkflowServiceStubs service = WorkflowServiceStubs.newServiceStubs(
+       WorkflowServiceStubsOptions.newBuilder()
+           .setTarget(host + ":443")
+           .setEnableHttps(true)
+           .addApiKey(() -> System.getenv("DAPR_API_TOKEN"))
+           .build());
+   WorkflowClient client = WorkflowClient.newInstance(service,
+       WorkflowClientOptions.newBuilder().setNamespace(appName).build());
+   ```
+
+   The Go SDK takes `HostPort`, `Namespace`, `Credentials:
+   client.NewAPIKeyStaticCredentials(token)` and a TLS config; Python takes `api_key=`
+   and `tls=True` on `Client.connect`. The Temporal CLI takes `--address`, `--namespace`,
+   `--api-key` and `--tls`.
+5. Start the user's worker, then one workflow, and prove it ran: read the run back with
+   `diagrid_get_workflow_run` and report its status. Hand back its console link
+   (section 6).
+
+Tell the user what differs from a Temporal server before they rely on it:
+
+- API keys only. Client mTLS certificates are not supported.
+- Not supported: Nexus, worker versioning and build IDs, signals or child workflows
+  across namespaces, archival, and the Temporal Web UI. Use the Diagrid console.
+- Only one run per workflow ID is kept. Reusing a closed ID, or continuing as new,
+  replaces the earlier run's history, so an earlier run cannot be replayed or reset.
+- Running Temporal workflows cannot be moved. Start new ones on Diagrid and let the
+  old ones finish where they are.
 
 ## 3. Ordering constraints, and the mechanism behind each
 
