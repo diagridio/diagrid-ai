@@ -121,7 +121,8 @@ fresh run that answers correctly proves the agent works, not that the killed run
 
 An agent calls the tools of a Diagrid `MCPServer` through **its own sidecar's MCP
 proxy**. That is the path Diagrid supports, and the one where the server's access policy
-is enforced:
+is enforced. Creating the server, granting access and the proxy path are written up once,
+in `diagrid-mcp-on-behalf-of` section 7. In short:
 
 - **Discovery:** `GET $DAPR_HTTP_ENDPOINT/v1.0/diagrid/mcp` with
   `dapr-api-token: $DAPR_API_TOKEN` lists the servers this identity is granted, each with

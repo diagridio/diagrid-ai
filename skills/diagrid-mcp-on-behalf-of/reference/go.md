@@ -6,6 +6,7 @@ not exist in earlier versions. Get the latest, plus the MCP Go SDK for the clien
 ```bash
 go get github.com/diagridio/go-ai@latest
 go get github.com/modelcontextprotocol/go-sdk@latest
+go mod tidy
 ```
 
 go-ai v0.2.0 declares Go 1.26.4, so the module needs at least that. An older Go
@@ -59,9 +60,10 @@ func (t apiTokenTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 }
 
 // ctx must be the inbound request's context.
-func accountSummary(ctx context.Context, client *http.Client, accountID string) (string, error) {
+// mcpServerName is the name of the user's MCPServer resource.
+func accountSummary(ctx context.Context, client *http.Client, mcpServerName, accountID string) (string, error) {
 	transport := &mcp.StreamableClientTransport{
-		Endpoint:             strings.TrimRight(os.Getenv("DAPR_HTTP_ENDPOINT"), "/") + "/v1.0/diagrid/mcp/crm-mcp",
+		Endpoint:             strings.TrimRight(os.Getenv("DAPR_HTTP_ENDPOINT"), "/") + "/v1.0/diagrid/mcp/" + mcpServerName,
 		HTTPClient:           client,
 		DisableStandaloneSSE: true,
 	}
@@ -89,6 +91,12 @@ func accountSummary(ctx context.Context, client *http.Client, accountID string) 
 	return "", nil
 }
 ```
+
+## Listen port
+
+`dev run --app-port <port>` only tells Diagrid where to send requests. Make the server
+listen on that port, for example from an `APP_PORT` variable set in the dev run file's
+`env`: `http.ListenAndServe(":"+os.Getenv("APP_PORT"), handler)`.
 
 ## Traps
 

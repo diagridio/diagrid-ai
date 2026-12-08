@@ -97,7 +97,7 @@ diagrid dev run --project <project> --id <app-id> --app-port <port> --yes -- <co
 - It runs in the foreground until stopped. Start it in the background with your shell
   tool and keep its output; that output is where tunnel and app errors appear. Note its
   process ID, which is how you stop it (below). `-a` is the short form of `--id` in
-  `dev run`, `dev stop` and `listen`; `dev scaffold` takes no `--id`.
+  `dev run`, `dev stop` and `listen`.
 - `--rm-appids` deletes the App IDs that this run created when it stops. It suits a
   throwaway app; never use it on an App ID that existed before.
 
@@ -161,9 +161,31 @@ What it does to the platform:
   one is live. Proof of a live tunnel is a request arriving in the local process's own
   log.
 
-**Several processes at once:** `diagrid dev scaffold -p <project>` writes a multi-app
-run file (`apps:` with `appID`, `appPort`, `command`, `env`). Then run
-`diagrid dev run -f <file>`. `--id` and `-f` cannot be combined.
+**Several processes at once:** write the run file by hand and run
+`diagrid dev run --project <project> -f <file> --yes`. `--id` and `-f` cannot be combined.
+**Do not use `diagrid dev scaffold`.** It writes every app's token into a file, and its
+output has no `appPort` or `command`.
+
+```yaml
+version: 1
+common:
+  enableAppHealthCheck: false
+apps:
+  - appID: orders            # serves on a port, so it gets appPort
+    appDirPath: ./orders
+    appPort: 5002
+    command: ["npx", "tsx", "src/server.ts"]
+    env:
+      PORT: "5002"           # non-secret values only
+  - appID: checkout          # only a caller, so no appPort
+    appDirPath: ./checkout
+    command: ["python", "app.py"]
+```
+
+`appDirPath` is where the command runs. `command` is a list, not one string. Give
+`appPort` only to an app that listens on it (above). Put secrets in a gitignored `.env`
+the command loads, not in `env`. `enableAppHealthCheck: false` stops the health probe
+from failing an app that has no `/healthz` route; turn it on for an app that has one.
 
 **Proving a request arrives.** With the tunnel open, send one request through Diagrid:
 
@@ -237,17 +259,9 @@ not tunnel the caller.
 6. **Run the caller under its own identity**: an `Agent`'s App ID, or an app's. Use
    `dev run` without `--app-port` if it is only a caller, or `diagrid_get_connection`
    (`diagrid-develop`).
-7. **The caller reaches the server through its own sidecar**, never at the local URL:
-   - Discovery: `GET $DAPR_HTTP_ENDPOINT/v1.0/diagrid/mcp` with
-     `dapr-api-token: $DAPR_API_TOKEN` lists the servers this caller is granted, each
-     with a `connect.path`.
-   - MCP: `POST` JSON-RPC to `$DAPR_HTTP_ENDPOINT` + that `connect.path` (for example
-     `/v1.0/diagrid/mcp/<mcpserver-name>`), with `Accept: application/json,
-     text/event-stream`. Speak streamable HTTP MCP as to any server: `initialize` first,
-     then send the `Mcp-Session-Id` it returns on every later request. A client that
-     skips `initialize` gets 400s. Any MCP client library does this for you.
-   - Anything after the server name is appended to the spec URL's path. With a spec URL
-     ending in `/mcp`, post to the bare name, or the upstream sees `/mcp/mcp`.
+7. **The caller reaches the server through its own sidecar**, never at the local URL.
+   `diagrid-mcp-on-behalf-of` section 7 has the discovery call, the proxy path and the
+   `/mcp/mcp` trap. Use an MCP client library: a client that skips `initialize` gets 400s.
 8. **Prove it.** `diagrid_get_mcp_server` lists the server's tools. The caller's
    discovery lists the server only after the grant, and its `tools/list` shows only the
    granted tools. A granted tool call shows up in the MCP server's own log. A tool left
@@ -263,9 +277,10 @@ code schedules those workflows, tell the user it cannot use an MCP server on thi
 machine yet, and point it at the HTTP endpoint instead. The HTTP proxy working proves
 nothing about the workflow path.
 
-**Tear down in this order:** run `diagrid dev stop --id <mcpserver-name> -p <project>`,
-wait until `diagrid_list_app_tunnels` no longer lists it, then delete the `MCPServer`.
-An open tunnel blocks the delete of its identity.
+**Tear down in this order:** run `diagrid dev stop` first, for every tunnel you opened
+(`diagrid dev stop --id <mcpserver-name> -p <project>`), wait until
+`diagrid_list_app_tunnels` no longer lists them, then delete the resources. An open
+tunnel blocks the delete of its identity.
 
 ## 6. `diagrid listen`: see what Diagrid sends, with no app yet
 
@@ -294,7 +309,7 @@ until `diagrid_list_app_tunnels` no longer lists the App ID (section 3). Do not 
 | Symptom | Cause | Do |
 | --- | --- | --- |
 | `dev run` exits with an error containing `not ready` | It gave up waiting for the App ID (section 3) | Read the App ID with `diagrid_get_app`. Once it is `ready`, run `dev run` again. If it has sat in `processing` for over 10 minutes, report it as a platform problem; do not delete and re-create it |
-| `App ID "<other>" must be in ready status in order to scaffold dev session configuration`, naming an App ID this run does not use | Older CLI versions require **every** App ID in the project to be `ready`, and stop the app they just started | `diagrid_list_apps` to find the one that is not `ready`. Wait for it, or ask the user before deleting it if it is theirs and unused |
+| `App ID "<other>" must be in ready status in order to scaffold dev session configuration`, naming an App ID this run does not use | Older CLI versions require **every** App ID in the project to be `ready` before `dev run` starts, and stop the app they just started | `diagrid_list_apps` to find the one that is not `ready`. Wait for it, or ask the user before deleting it if it is theirs and unused |
 | The `Agent` or `MCPServer` is in error after a `dev run` | `dev run` created a plain App ID of that name first | With the user's agreement, run `diagrid dev stop --id <app-id> -p <project>`, wait until `diagrid_list_app_tunnels` no longer lists it, delete the App ID (`diagrid_delete_resource`) and apply the resource again |
 | An apply or a grant is refused, naming `dev stop` | A tunnel is open on that App ID, or is still closing | Run `diagrid dev stop --id <app-id> -p <project>`, wait until `diagrid_list_app_tunnels` no longer lists it, make the change, start it again |
 | `dev run` fails with a 409 saying the tunnel is being deleted | A second `dev run` started on the App ID while the first was still replacing the old tunnel | Stop the extra run and let the one `dev run` finish, or wait until `diagrid_list_app_tunnels` no longer lists the App ID, then start one `dev run` |

@@ -35,6 +35,9 @@ both with the Diagrid identity package for its language:
   requires a user refuses the `initialize` request.
 - **Never call the MCP server's own URL.** Only the proxy mints the user's token, so the
   tool sees no user.
+- **Never let a tool take the user as an argument,** such as `user_id` or `email`. The
+  model fills arguments in, so the caller could name anyone. The tool reads the user from
+  the token Diagrid mints (section 5).
 - **Never promise the user on a tool call that runs as a workflow activity,** such as
   under `diagrid-spring-ai-starter` or a durable runner. The request is over by then.
 - **Never assume `requireUser` survived a change to the policy.** An old Diagrid CLI
@@ -129,6 +132,7 @@ listed by `diagrid_get_mcp_server` before its policy can be applied. Read the po
 `rules`, and add `auth` to its spec:
 
 ```yaml
+apiVersion: cra.diagrid.io/v1beta1
 kind: MCPServerAccessPolicy
 metadata:
   name: crm-mcp
@@ -159,6 +163,10 @@ people and jobs, register the same endpoint as two MCP servers: one that require
 granted to the agents a person invokes, and one that does not, granted to the jobs. Keep
 the two sets of callers apart, or a caller in both can skip the requirement.
 
+To read the policy back outside the MCP tools, the CLI has `diagrid mcpserver access get
+<name>` for the server's policy and `diagrid mcpserver access user-identity get` for the
+user-identity setting.
+
 The policy can also list scopes the user's token must carry. Add them only for scopes
 the user's identity provider really issues, as the next section explains.
 
@@ -171,7 +179,9 @@ Follow the language file. In every language:
   cause of `oauth.invalid_issuer` and `oauth.invalid_signature`.
 - **Do not require a scope by default.** The SDK READMEs show `agent.invoke`, but a
   Diagrid Cloud login carries only `openid`, `profile`, `email` and `offline_access`.
-  Require a scope only when the user names one their identity provider issues.
+  Require a scope only when the user names one their identity provider issues. The
+  verified user's `scopes` can be empty: every tester saw `[]` or nil. Do not treat an
+  empty list as a failed login.
 - **The default rejects any request without a user,** health probes included. Turn off
   the app health check (`enableAppHealthCheck: false` on the app in the dev run file), so
   every route still requires a user. Use the language file's tokenless option only when
@@ -201,8 +211,14 @@ local too.
 **As the user.** No `diagrid_*` tool can call an app as the signed-in user yet. Ask the
 user to send one request to the app through Diagrid as themselves. The "Ask the agent who
 you are" step of the enterprise-identity quickstart for their language shows the command.
-That command prints the request it sent as well, token included, so ask the user to share
-only its `Status Code` and `Data` lines. Expect 200, the app reporting the user's subject,
+With `--verbose` that command also prints the request it sent, token included, so pipe it
+through a filter and ask the user to share only the two lines it keeps:
+
+```
+diagrid call invoke post <app-id>.<path> --id <app-id> -p <project> -d '<json>' --verbose | grep -E '^(Status Code|Data):'
+```
+
+Right after the tunnel opens, the first call can answer 502. Retry it once. Expect 200, the app reporting the user's subject,
 and the MCP server's log reporting that same subject plus the app's identity as
 `act.sub`.
 
@@ -214,6 +230,33 @@ A Diagrid Cloud login works only on Diagrid Cloud. Self-managed BYOC and Enterpr
 Server regions trust the customer's own identity provider instead. There the caller sets
 `X-Diagrid-User-Token: Bearer <token from their provider>` on the request itself. See
 https://docs.diagrid.io/develop/agents/enterprise-identity/custom-idp-tokens.
+
+## 7. Create an MCP server and reach it through the proxy
+
+This is the one place that explains how an app or agent reaches an MCP server. Other
+skills point here for it, whether or not the user needs identity.
+
+1. **Create the `MCPServer`** with `diagrid_apply` (`diagrid-deploy` for the order and the
+   dry run). Set `spec.endpoint.streamableHTTP.url`, and `scopes` to the App IDs that may
+   use it. For a server on the user's machine, `diagrid-app-tunnels` section 5 opens the
+   tunnel on the server's own identity.
+2. **Grant the caller its tools** with `diagrid_grant_access`, `target_kind: mcp_server`.
+   Access is deny-all until granted, and `scopes` grant nothing. Grant only the tools the
+   user asked for.
+3. **Call it through the caller's own sidecar**, never at the server's URL:
+   - Discovery: `GET $DAPR_HTTP_ENDPOINT/v1.0/diagrid/mcp` with
+     `dapr-api-token: $DAPR_API_TOKEN` lists the servers the caller may use, each with a
+     `connect.path`.
+   - MCP: point a streamable HTTP MCP client at `$DAPR_HTTP_ENDPOINT` plus that
+     `connect.path` (`/v1.0/diagrid/mcp/<server>`), with the same header. Any MCP client
+     library works. Post to the bare name: anything after it is appended to the spec URL's
+     path, so a spec URL ending in `/mcp` would reach the server as `/mcp/mcp`.
+4. **Prove it.** The caller's `tools/list` shows only the granted tools, and a call to any
+   other tool is refused with 403 before it reaches the server.
+
+Do not call MCP tools as workflows (`dapr.internal.mcp.<name>.*`, as the Dapr Python SDK's
+`DaprMCPClient` does). Those calls do not go through app tunnels, and a call that cannot
+reach its server leaves the parent workflow running forever. Move such code to the proxy.
 
 ## Errors
 

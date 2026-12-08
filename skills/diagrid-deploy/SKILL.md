@@ -157,7 +157,7 @@ mean the name is free; the real apply is refused. Pick another name.
 | --- | --- | --- |
 | Your own application, other than an agent | `App` | The app you just made |
 | An agent whose code you run yourself, written with any framework or none | `Agent` | The agent provisions and manages its own |
-| An MCP server | `MCPServer` | The MCP server, likewise |
+| An MCP server | `MCPServer` | The MCP server, likewise. How callers reach it: `diagrid-mcp-on-behalf-of` section 7 |
 | Workflows written on the Temporal SDK, run unchanged | `App` with `spec.workflowApi: temporal` | The app; see "Workflows the user already wrote on the Temporal SDK" |
 
 Read `diagrid_get_resource_schema` for the fields each takes. An `App` takes an
