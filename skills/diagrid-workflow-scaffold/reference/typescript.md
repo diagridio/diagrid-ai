@@ -8,6 +8,7 @@ is no separate workflow package to install.
 ```json
 {
   "type": "module",
+  "engines": { "node": ">=22.9" },
   "scripts": { "build": "tsc", "start": "node --env-file-if-exists=.env dist/main.js" },
   "dependencies": { "@dapr/dapr": "^3.19.0" },
   "devDependencies": { "typescript": "^5.9.0", "@types/node": "^24.0.0" }
@@ -128,9 +129,12 @@ silently, and an idempotency key built from it is the string `"undefined"`.
 
 - A `start` script of plain `node dist/main.js` does not load `.env`. Keep
   `--env-file-if-exists=.env` in it, as above, so `npm start` reruns the app
-  (`diagrid-develop` section 3). In an existing project, change its `start` script the
-  same way. Use `--env-file-if-exists` (Node 22.9 or later), not `--env-file`: `.env` is
-  gitignored, and with `--env-file` a container or CI run without it exits at startup.
+  (`diagrid-develop` section 3). In an existing project, change its `start` script only
+  if it is a plain `node <entry>` and `node --version` is 22.9 or later; otherwise
+  (`tsx`, `ts-node`, `next start`, extra flags, or an older Node) leave it and give the
+  user the run command from `diagrid-develop` section 3. Use `--env-file-if-exists`
+  (Node 22.9 or later), not `--env-file`: `.env` is gitignored, and with `--env-file` a
+  container or CI run without it exits at startup.
 - Build before `npm start`; it runs the compiled `dist/`.
 
 ## The trap that matters more than the rest
