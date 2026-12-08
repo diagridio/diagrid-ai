@@ -48,7 +48,8 @@ import { createIdentityFetch } from '@diagrid/agent-core';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 
-// MCP_SERVER_NAME is the name of the user's MCPServer resource.
+// MCP_SERVER_NAME is the name of the user's MCPServer resource; set it in the dev run file's env.
+if (!process.env['MCP_SERVER_NAME']) throw new Error('MCP_SERVER_NAME is not set');
 const MCP_URL = `${process.env['DAPR_HTTP_ENDPOINT']}/v1.0/diagrid/mcp/${process.env['MCP_SERVER_NAME']}`;
 const identityFetch = createIdentityFetch();   // safe to share: reads the caller per request
 const daprApiToken = process.env['DAPR_API_TOKEN'];

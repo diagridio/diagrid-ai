@@ -128,11 +128,11 @@ user's token before forwarding, and the tool sees no user. Requiring one turns
 propagation on, and also rejects any call that has no user. Diagrid creates the policy
 together with the server, with the same name as the server, so a new server must be
 listed by `diagrid_get_mcp_server` before its policy can be applied. Read the policy with
-`diagrid_get_access_policy`, which also gives its `apiVersion`, keep its existing
-`rules`, and add `auth` to its spec:
+`diagrid_get_access_policy`, keep its existing `rules`, and add `auth` to its spec. The
+example leaves out `apiVersion`: copy it from what `diagrid_get_access_policy` returns,
+because an apply without it is refused.
 
 ```yaml
-apiVersion: cra.diagrid.io/v1beta1
 kind: MCPServerAccessPolicy
 metadata:
   name: crm-mcp
@@ -162,10 +162,6 @@ jobs. Before you set it, check who the policy's `rules` name. If a tool must ser
 people and jobs, register the same endpoint as two MCP servers: one that requires a user,
 granted to the agents a person invokes, and one that does not, granted to the jobs. Keep
 the two sets of callers apart, or a caller in both can skip the requirement.
-
-To read the policy back outside the MCP tools, the CLI has `diagrid mcpserver access get
-<name>` for the server's policy and `diagrid mcpserver access user-identity get` for the
-user-identity setting.
 
 The policy can also list scopes the user's token must carry. Add them only for scopes
 the user's identity provider really issues, as the next section explains.
@@ -210,17 +206,14 @@ local too.
 
 **As the user.** No `diagrid_*` tool can call an app as the signed-in user yet. Ask the
 user to send one request to the app through Diagrid as themselves. The "Ask the agent who
-you are" step of the enterprise-identity quickstart for their language shows the command.
-With `--verbose` that command also prints the request it sent, token included, so pipe it
-through a filter and ask the user to share only the two lines it keeps:
+you are" step of the enterprise-identity quickstart for their language shows the command,
+and `diagrid-app-tunnels` section 3 ("As the signed-in user") gives the filtered form that
+prints only the status and the answer. Ask the user to share only those two lines: the
+unfiltered output carries a credential.
 
-```
-diagrid call invoke post <app-id>.<path> --id <app-id> -p <project> -d '<json>' --verbose | grep -E '^(Status Code|Data):'
-```
-
-Right after the tunnel opens, the first call can answer 502. Retry it once. Expect 200, the app reporting the user's subject,
-and the MCP server's log reporting that same subject plus the app's identity as
-`act.sub`.
+Right after the tunnel opens, the first call can answer 502. Retry it once. Expect 200,
+the app reporting the user's subject, and the MCP server's log reporting that same
+subject plus the app's identity as `act.sub`.
 
 **Without Diagrid.** Call the app's local port directly, with no header. Expect `401` and
 `{"error":"oauth.missing_token"}`. That proves the app refuses a caller Diagrid did not

@@ -202,7 +202,15 @@ repeat the call to see the answer.
 
 The process's answer is in the `data` field of the `-o json` output; without `-o json` the
 CLI prints only the status code, and most processes do not log their answers. **Never add
-`-v`**: it prints a curl command that carries the API token.
+`-v`** on its own: it prints a curl command that carries the API token.
+
+**As the signed-in user.** The CLI sends the user's Diagrid login with the request, so
+`diagrid-mcp-on-behalf-of` asks the user to run it themselves. Give them this form, which
+keeps only the status and the answer and drops the curl line:
+
+```
+diagrid call invoke post <app-id>.<path> --id <app-id> -p <project> -d '<json>' --verbose | grep -E '^(Status Code|Data):'
+```
 
 ## 4. App to app: service invocation between two local apps
 
