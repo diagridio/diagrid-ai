@@ -126,8 +126,9 @@ silently, and an idempotency key built from it is the string `"undefined"`.
 
 ## Traps
 
-- `npm start` does not load `.env`. Use `node --env-file=.env dist/main.js`, or put the
-  values in the process's environment another way (`diagrid-develop` section 3).
+- `npm start` does not load `.env`. Set the `start` script to
+  `node --env-file=.env dist/main.js` so `npm start` reruns the app (`diagrid-develop`
+  section 3).
 - Build before `npm start`; it runs the compiled `dist/`.
 
 ## The trap that matters more than the rest
