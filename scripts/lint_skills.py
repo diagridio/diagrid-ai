@@ -214,7 +214,7 @@ BLOCKED_CALL_RULE = (
 # withholds ("A standing allow for diagrid_get_connection is fine.").
 BLOCKED_CALL_RULE_SUFFIXES: dict[str, str] = {
     "diagrid-app-tunnels": "The tunnel commands above are the only CLI use, not a workaround.",
-    "diagrid-debug":"Client approval does not replace asking the user for consent before a change.",
+    "diagrid-debug": "Client approval does not replace asking the user for consent before a change.",
 }
 
 _BLOCKED_CALL_START = "- **If the client blocks a `diagrid_*` call, stop.**"
