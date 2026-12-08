@@ -40,6 +40,9 @@ Where a tool asks for or returns `appId`, it means that identity's name. Read it
 resource's `status.appIds` (the get tools include it). For an agent registered from your
 own code, it's the `appId` on its registry record.
 
+An agent the user already wrote, to run as it is, is an `Agent`, not an `App`: follow
+"An agent the user already has" in `diagrid-deploy` instead of this section.
+
 1. `diagrid_get_app` for the project and the app name. If it exists and is `ready`, go
    on.
 2. If it does not exist, create it with `diagrid_apply`: read
@@ -49,7 +52,7 @@ own code, it's the `appId` on its registry record.
    and apply it before the app, then any subscriptions scoped to the app in a second
    call (see `diagrid-deploy` for the full ordering), so they exist when its sidecar
    boots. An agent needs none: apply its `Agent` resource and Diagrid provides its
-   state, pub/sub and registry (`diagrid-agent-scaffold`). A sample's local
+   state, pub/sub and registry (`diagrid-agent-durability`). A sample's local
    `resources/` files are for running without Diagrid, so leave them out. An app with
    no endpoint is the correct shape for a pure workflow worker, which dials Diagrid
    outbound.
@@ -128,7 +131,7 @@ Two things about the worker process itself:
 - **An app or agent that calls an MCP server** calls it through its own sidecar, at
   `$DAPR_HTTP_ENDPOINT/v1.0/diagrid/mcp/<mcpserver-name>` with its `DAPR_API_TOKEN`. It
   never calls the server's own URL, and never calls `dapr.internal.mcp.*` workflows
-  (`DaprMCPClient` in the Dapr SDK). `diagrid-agent-scaffold` section 9 has the details.
+  (`DaprMCPClient` in the Dapr SDK). `diagrid-agent-durability` section 6 has the details.
 
 If the process cannot connect, read the app back (`diagrid_get_app`) before changing
 code. Status and the per-identity messages under `status.appIds` say whether the platform

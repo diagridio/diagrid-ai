@@ -32,7 +32,7 @@ workflow could plausibly live in either. Guessing produces a project that will n
 
 A Dapr Workflow needs the Dapr SDK for the detected language, at the version in its
 file. The Diagrid `*-ai` packages are agent-framework bridges and are not needed here —
-they belong to the agent-scaffolding path. There is no Diagrid workflow package on any
+they belong to `diagrid-agent-durability`. There is no Diagrid workflow package on any
 registry, so do not invent one: `Diagrid.Agents.Workflow` does not exist.
 
 If the registry has a newer release than the file names, use the newer one and say so.

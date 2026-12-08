@@ -1,6 +1,6 @@
 ---
 name: diagrid-deploy
-description: Move an application from a laptop into Diagrid (formerly Catalyst). Covers budgeting headroom, creating the app, agent or MCP server first, attaching connections and topic subscriptions, the order these must be created in, and proving each one came up.
+description: Move an application into Diagrid (formerly Catalyst), including Temporal SDK workflows run unchanged. Covers budgeting headroom, creating the app, agent or MCP server first, attaching connections and subscriptions, their order, and proving each came up.
 ---
 
 # Get an application running in Diagrid
@@ -50,18 +50,23 @@ no other route to create a resource.
 - **Accepted is not ready.** Read each resource back (section 5).
 
 Deleting goes through `diagrid_delete_resource`, never as a side effect of a deploy.
-It cannot be undone. **Every kind except a project is deleted on the first call**, so
-ask the user before you call it, and name what goes with the resource. A project is the
-one exception: the first call returns a preview of everything it would remove, plus a
-confirmation token. Show the user that preview, and call again with the token only
-after they agree.
+It cannot be undone, so **every delete takes two calls**. The first changes nothing and
+returns a preview with a confirm token: for a project it lists everything in it, for any
+other kind it names the resource and what goes with it. Show the user that preview, and
+call again with the same arguments and the token only after they agree.
 
 ## 1. Budget the headroom first
 
 Do this before designing a topology, not after building one. Every cap here is enforced
 at create time, so the cost of discovering one late is a redesign rather than a retry.
 
-- `diagrid_get_usage` reports `used` and `limit` per key.
+- `diagrid_get_usage` reads per-region caps from two places. The limit is under
+  `plan_details.limit_scopes[]`, in the entry whose `scope` is the region's kind
+  (`catalyst.per_cloud_region`, or `catalyst.per_private_region` for a private
+  region). The usage is under `usage.scopedUsage[]`, in the entry for that scope and
+  the region you are deploying to. Compare those two. The top-level `plan_details.limits` can
+  show a different `number_of_appids`; for a per-region key it is not the cap that is
+  enforced.
 - `diagrid_get_metrics` reads request rates, error rates and consumption for a project
   or a single app, agent or MCP server.
 
@@ -108,7 +113,7 @@ before you start the app again.
 
 ### At a cap already
 
-When `diagrid_get_usage` shows `used` equal to `limit` for something you need, stop
+When the usage for a cap you need has reached its limit (section 1), stop
 before creating anything and say which cap it is, with both numbers. List what uses it:
 for identities, `diagrid_list_apps`, `diagrid_list_agents` and `diagrid_list_mcp_servers`
 in each project, with each one's status. Then ask the user which way to go: delete
@@ -153,12 +158,16 @@ mean the name is free; the real apply is refused. Pick another name.
 | Your own application, other than an agent | `App` | The app you just made |
 | An agent whose code you run yourself, written with any framework or none | `Agent` | The agent provisions and manages its own |
 | An MCP server | `MCPServer` | The MCP server, likewise |
+| Workflows written on the Temporal SDK, run unchanged | `App` with `spec.workflowApi: temporal` | The app; see "Workflows the user already wrote on the Temporal SDK" |
 
 Read `diagrid_get_resource_schema` for the fields each takes. An `App` takes an
 endpoint and an endpoint token; an `Agent` takes an endpoint and archive settings.
 
-An endpoint is optional. Created without one you get an identity that Diagrid can
-route *from* but not *to*, which is exactly what an app running as a pure worker wants.
+An `App`'s endpoint is optional. Created without one you get an identity that Diagrid
+can route *from* but not *to*, which is exactly what an app running as a pure worker wants.
+An `Agent` requires one, `spec.endpoint.url`. For an agent behind an app tunnel, set it to
+`http://127.0.0.1:<port>`, the port the agent serves on; the tunnel replaces the host while
+it is open, so the App ID reads back a different endpoint until the tunnel closes.
 Set one only when the app runs a server there for Diagrid to call. With the app's
 health check enabled, while nothing answers it the app's workflows, actors and message
 delivery stay blocked.
@@ -177,8 +186,8 @@ through an app tunnel. The agent's code does not change: do not wrap it in a wor
 add a Dapr SDK unless the user asks.
 
 1. Apply an `Agent`, not an `App`, after checking that the name is free (above).
-2. Read its App ID with `diagrid_get_app` until it is `ready`. The `Agent`'s own status
-   is not enough (section 5).
+2. Read its App ID with `diagrid_get_app` to confirm it exists. It need not be `ready`
+   yet: `dev run` waits for it by itself, so open the tunnel once the App ID is there.
 3. Open the tunnel with the user's own start command and the port the agent serves on
    (`diagrid-app-tunnels` section 3).
 4. Once the identity is `ready` again after the tunnel attaches (section 5), prove
@@ -186,6 +195,64 @@ add a Dapr SDK unless the user asks.
    request arrives"), and report the agent's own answer.
 5. Tell the user that Diagrid reaches the agent only while `dev run` runs, and how to
    stop it.
+
+### Workflows the user already wrote on the Temporal SDK
+
+Diagrid serves the Temporal API, in preview, so Temporal workers and clients run against
+it with only their connection changed. Use this when the user wants their Temporal code
+to run on Diagrid as it is. To rewrite it on the Dapr SDK instead, that is a migration,
+not a deploy: use the `diagrid-migrate-temporal` skill.
+
+1. Apply an `App` with `spec.workflowApi: temporal`, after checking that the name is
+   free (above). Its name is the Temporal **namespace** the code must use. The field is
+   set at creation and never changed: an existing App cannot be switched, so create a new
+   one. Diagrid refuses it unless the project runs workflows, its region supports the
+   Temporal API, and the App is not external. Read the refusal and tell the user which.
+   A project without workflows is refused with "needs a project with managed workflows
+   enabled, or a workflow state store connection": the user turns on the project's
+   managed workflow store, or connects their own. Changing the project is theirs to
+   approve. Give the App no endpoint: Temporal workers poll Diagrid, nothing calls them.
+2. Wait for its App ID to be `ready` (section 5).
+3. Call `diagrid_get_connection` for that App ID. Of what it returns, the Temporal client
+   needs two values. `DAPR_GRPC_ENDPOINT` without its scheme, as `host:443`, is the
+   **address**. `DAPR_API_TOKEN` is the **API key**. Connect with TLS. Keep the token out
+   of chat, as the tool says.
+4. Change only how the code connects: the address, the namespace, the API key and TLS.
+   Workers and workflows stay as they are, and need no Dapr sidecar and no app tunnel.
+   If the code loads its connection with Temporal's environment configuration (Java
+   `ClientConfigProfile.load()`, and its Go and Python counterparts), change no code:
+   set `TEMPORAL_ADDRESS`, `TEMPORAL_NAMESPACE`, `TEMPORAL_API_KEY` and
+   `TEMPORAL_TLS=true` in the environment of the process the user starts. Otherwise, in
+   Java:
+
+   ```java
+   WorkflowServiceStubs service = WorkflowServiceStubs.newServiceStubs(
+       WorkflowServiceStubsOptions.newBuilder()
+           .setTarget(host + ":443")
+           .setEnableHttps(true)
+           .addApiKey(() -> System.getenv("DAPR_API_TOKEN"))
+           .build());
+   WorkflowClient client = WorkflowClient.newInstance(service,
+       WorkflowClientOptions.newBuilder().setNamespace(appName).build());
+   ```
+
+   The Go SDK takes `HostPort`, `Namespace`, `Credentials:
+   client.NewAPIKeyStaticCredentials(token)` and a TLS config; Python takes `api_key=`
+   and `tls=True` on `Client.connect`. The Temporal CLI takes `--address`, `--namespace`,
+   `--api-key` and `--tls`.
+5. Start the user's worker, then one workflow, and prove it ran: read the run back with
+   `diagrid_get_workflow_run` and report its status. Hand back its console link
+   (section 6).
+
+Tell the user what differs from a Temporal server before they rely on it:
+
+- API keys only. Client mTLS certificates are not supported.
+- Not supported: Nexus, worker versioning and build IDs, signals or child workflows
+  across namespaces, archival, and the Temporal Web UI. Use the Diagrid console.
+- Only one run per workflow ID is kept. Reusing a closed ID, or continuing as new,
+  replaces the earlier run's history, so an earlier run cannot be replayed or reset.
+- Running Temporal workflows cannot be moved. Start new ones on Diagrid and let the
+  old ones finish where they are.
 
 ## 3. Ordering constraints, and the mechanism behind each
 
@@ -290,10 +357,12 @@ Six readings that mislead if taken alone:
   the identity under `status.appIds` is still `processing`. Read the identity with
   `diagrid_get_app` and go on only when it is `ready`.
 - **Connected is not serving.** The first request after a tunnel attaches can fail with
-  502 `context canceled` while the identity goes `updating` → `ready`, and
-  `diagrid_get_connection` refuses for that minute too. Wait until the identity is
-  `ready` again, then send the first request; if that one fails the same way, retry it
-  once before calling it broken.
+  a 502, with or without `context canceled`, while the identity goes `updating` →
+  `ready`, and `diagrid_get_connection` refuses for that minute too. Wait until the
+  identity is `ready` again, then send the first request; if that one fails the same way,
+  retry it once before calling it broken. A request that failed this way can still have
+  reached the app, so before retrying one that starts work, check whether it did: the
+  app's log, or `diagrid_list_workflow_runs` for a workflow.
 
 Then prove the path rather than trusting the status. For a workflow app, start a run with
 `diagrid_start_workflow` and read it back with `diagrid_get_workflow_run`; that
