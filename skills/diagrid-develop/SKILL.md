@@ -76,8 +76,9 @@ hands them out through one tool.
    write-consent tool and its calls are audited, so the client may ask the user to
    approve it.
 3. **Store the values one way: a `.env` file in the project folder.** Write the three
-   values (and `APP_ID`) to `.env` next to the app's code, never to a temp file, the
-   session scratchpad or `/tmp`, and never only on the command line. A run the user
+   values (and `APP_ID`) to `.env` next to the app's code. If `.env` already exists, add
+   or update only those keys and keep its other lines. Never use a temp file, the
+   session scratchpad or `/tmp`, and never set them only on the command line. A run the user
    cannot repeat without you is not done. Make sure `.env` is listed in `.gitignore`, and
    add it if it isn't. Keep the app's dependencies in the project too (`.venv`,
    `node_modules`), not in the scratchpad.
@@ -89,7 +90,7 @@ hands them out through one tool.
    | --- | --- |
    | Python with uv | `uv run --env-file .env main.py` |
    | Node or TypeScript | `node --env-file=.env dist/main.js` |
-   | Anything else | `set -a; . ./.env; set +a; <run command>` |
+   | Anything else | `sh -c 'set -a; . ./.env; set +a; exec <run command>'` |
 
    A pure workflow worker dials Diagrid outbound and needs no inbound port.
 

@@ -8,7 +8,7 @@ is no separate workflow package to install.
 ```json
 {
   "type": "module",
-  "scripts": { "build": "tsc", "start": "node dist/main.js" },
+  "scripts": { "build": "tsc", "start": "node --env-file=.env dist/main.js" },
   "dependencies": { "@dapr/dapr": "^3.19.0" },
   "devDependencies": { "typescript": "^5.9.0", "@types/node": "^24.0.0" }
 }
@@ -126,9 +126,9 @@ silently, and an idempotency key built from it is the string `"undefined"`.
 
 ## Traps
 
-- `npm start` does not load `.env`. Set the `start` script to
-  `node --env-file=.env dist/main.js` so `npm start` reruns the app (`diagrid-develop`
-  section 3).
+- A `start` script of plain `node dist/main.js` does not load `.env`. Keep
+  `--env-file=.env` in it, as above, so `npm start` reruns the app (`diagrid-develop`
+  section 3). In an existing project, change its `start` script the same way.
 - Build before `npm start`; it runs the compiled `dist/`.
 
 ## The trap that matters more than the rest
