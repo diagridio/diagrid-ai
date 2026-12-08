@@ -45,6 +45,7 @@ In a controller:
 
 ```java
 import io.diagrid.ai.identity.VerifiedUser;
+import io.diagrid.springai.identity.OAuthFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -79,7 +80,8 @@ import java.util.Map;
 
 static final String TOKEN_KEY = "diagrid.userToken";
 
-// mcpServerName is the name of the user's MCPServer resource.
+// mcpServerName is the name of the user's MCPServer resource. Read it from configuration
+// (MCP_SERVER_NAME in the dev run file's env), never from the request or the model.
 McpSyncClient connect(String mcpServerName) {
   var transport = HttpClientStreamableHttpTransport.builder(System.getenv("DAPR_HTTP_ENDPOINT"))
       .endpoint("/v1.0/diagrid/mcp/" + mcpServerName)

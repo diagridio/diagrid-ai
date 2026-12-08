@@ -205,11 +205,13 @@ CLI prints only the status code, and most processes do not log their answers. **
 `-v`** on its own: it prints a curl command that carries the API token.
 
 **As the signed-in user.** The CLI sends the user's Diagrid login with the request, so
-`diagrid-mcp-on-behalf-of` asks the user to run it themselves. Give them this form, which
-keeps only the status and the answer and drops the curl line:
+`diagrid-mcp-on-behalf-of` asks the user to run it themselves. Give them this form. It
+merges stderr into the pipe, so the filter sees both streams, and keeps only the status
+line and everything from `Data:` on, so a multi-line answer stays whole and the curl line,
+printed before the request, is dropped:
 
 ```
-diagrid call invoke post <app-id>.<path> --id <app-id> -p <project> -d '<json>' --verbose | grep -E '^(Status Code|Data):'
+diagrid call invoke post <app-id>.<path> --id <app-id> -p <project> -d '<json>' --verbose 2>&1 | sed -n '/^Status Code:/p; /^Data:/,$p'
 ```
 
 ## 4. App to app: service invocation between two local apps

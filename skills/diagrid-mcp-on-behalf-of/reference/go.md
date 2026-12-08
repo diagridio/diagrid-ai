@@ -60,7 +60,8 @@ func (t apiTokenTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 }
 
 // ctx must be the inbound request's context.
-// mcpServerName is the name of the user's MCPServer resource.
+// mcpServerName is the name of the user's MCPServer resource. Read it from configuration
+// (MCP_SERVER_NAME in the dev run file's env), never from the request or the model.
 func accountSummary(ctx context.Context, client *http.Client, mcpServerName, accountID string) (string, error) {
 	transport := &mcp.StreamableClientTransport{
 		Endpoint:             strings.TrimRight(os.Getenv("DAPR_HTTP_ENDPOINT"), "/") + "/v1.0/diagrid/mcp/" + mcpServerName,
@@ -96,7 +97,16 @@ func accountSummary(ctx context.Context, client *http.Client, mcpServerName, acc
 
 `dev run --app-port <port>` only tells Diagrid where to send requests. Make the server
 listen on that port, for example from an `APP_PORT` variable set in the dev run file's
-`env`: `http.ListenAndServe(":"+os.Getenv("APP_PORT"), handler)`.
+`env`. Fail fast when it is unset: `":"` alone binds a random port, and Diagrid's requests
+never arrive. Bind to `127.0.0.1`, since only the tunnel needs to reach it:
+
+```go
+port := os.Getenv("APP_PORT")
+if port == "" {
+	log.Fatal("APP_PORT is not set")
+}
+log.Fatal(http.ListenAndServe("127.0.0.1:"+port, handler))
+```
 
 ## Traps
 

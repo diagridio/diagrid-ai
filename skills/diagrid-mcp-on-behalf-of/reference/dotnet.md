@@ -64,7 +64,8 @@ which gets `IHttpClientFactory` and `ILoggerFactory` by injection:
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 
-// mcpServerName is the name of the user's MCPServer resource.
+// mcpServerName is the name of the user's MCPServer resource. Read it from configuration
+// (MCP_SERVER_NAME in the dev run file's env), never from the request or the model.
 static async Task<string> AccountSummary(
     IHttpClientFactory httpClientFactory, ILoggerFactory loggerFactory,
     string mcpServerName, string accountId)

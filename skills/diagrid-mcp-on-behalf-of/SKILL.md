@@ -176,8 +176,8 @@ Follow the language file. In every language:
 - **Do not require a scope by default.** The SDK READMEs show `agent.invoke`, but a
   Diagrid Cloud login carries only `openid`, `profile`, `email` and `offline_access`.
   Require a scope only when the user names one their identity provider issues. The
-  verified user's `scopes` can be empty: every tester saw `[]` or nil. Do not treat an
-  empty list as a failed login.
+  verified user's `scopes` can be empty (`[]` or nil); do not treat that as a failed
+  login.
 - **The default rejects any request without a user,** health probes included. Turn off
   the app health check (`enableAppHealthCheck: false` on the app in the dev run file), so
   every route still requires a user. Use the language file's tokenless option only when
