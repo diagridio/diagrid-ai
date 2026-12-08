@@ -100,8 +100,11 @@ hands them out through one tool.
 
    **Tell the user the exact command** that reruns the app from the project folder, and
    that `.env` holds the connection. If the project's own start script (`npm start`) does
-   not load `.env`, change it to `node --env-file-if-exists=.env <entry>` and tell the
-   user you did, or give the user the command above instead.
+   not load `.env`, change it only when it is a plain `node <entry>` and `node --version`
+   is 22.9 or later: then make it `node --env-file-if-exists=.env <entry>` (the
+   `-if-exists` form keeps a run without `.env`, such as CI or a container, starting) and
+   tell the user you did. Otherwise (`ts-node`, `tsx`, `next start`, extra flags, or an
+   older Node) leave the script as it is and give the user the command from the table.
 
    Note the process ID. Once you have checked the run, stop the process, unless the user
    wants it kept running. A process started in the background can outlive the session.
