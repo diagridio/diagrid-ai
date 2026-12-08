@@ -33,7 +33,9 @@ def metrics_rows(body: str) -> list[str]:
         if not (line.startswith("|") and line.endswith("|")):
             continue
         cells = [c.strip() for c in line.strip("|").split("|")]
-        if len(cells) == len(COLUMNS) and cells[0] in CLIENTS:
+        # The client cell carries its version, e.g. "claude 2.1.3".
+        client = cells[0].split(maxsplit=1)[0] if cells[0] else ""
+        if len(cells) == len(COLUMNS) and client in CLIENTS:
             rows.append(line)
     return rows
 
@@ -55,7 +57,8 @@ def verdict(paths: list[str], body: str) -> str | None:
         f"{found} session_metrics row(s); {ROWS_NEEDED} are required.\n\n"
         "Run the connect-an-agent case once on main and once on this branch, then paste\n"
         "both rows (the output of `python3 scripts/session_metrics.py --latest`) under\n"
-        "a 'Before and after' heading, labelled main and branch."
+        "a 'Before and after' heading, labelled main and branch.\n\n"
+        "Editing the description re-runs this check; re-running the job does not see the new text."
     )
 
 
@@ -68,7 +71,8 @@ def main(argv: list[str]) -> int:
     body = os.environ.get("PR_BODY", "")
     try:
         merge_base = git("merge-base", base, "HEAD").strip()
-        changed = git("diff", "--name-only", merge_base, "HEAD").splitlines()
+        # --no-renames, so moving a file out of skills/ still lists its old path.
+        changed = git("diff", "--name-only", "--no-renames", merge_base, "HEAD").splitlines()
     except subprocess.CalledProcessError as exc:
         print(f"cannot diff against {base}: {exc.stderr}", file=sys.stderr)
         return 1
