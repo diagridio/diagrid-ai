@@ -92,11 +92,16 @@ hands them out through one tool.
    | Node or TypeScript | `node --env-file=.env dist/main.js` |
    | Anything else | `sh -c 'set -a; . ./.env; set +a; exec <run command>'` |
 
+   The last row reads `.env` as shell, so write each value shell-safe: single-quote any
+   value with spaces, `$` or quotes. If the stack has a dotenv loader of its own, use it
+   instead.
+
    A pure workflow worker dials Diagrid outbound and needs no inbound port.
 
    **Tell the user the exact command** that reruns the app from the project folder, and
    that `.env` holds the connection. If the project's own start script (`npm start`) does
-   not load `.env`, change it to, or give the user the command above instead.
+   not load `.env`, change it to `node --env-file-if-exists=.env <entry>` and tell the
+   user you did, or give the user the command above instead.
 
    Note the process ID. Once you have checked the run, stop the process, unless the user
    wants it kept running. A process started in the background can outlive the session.
