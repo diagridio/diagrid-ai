@@ -36,7 +36,8 @@ def metrics_rows(body: str) -> list[str]:
         # The client cell carries its version, e.g. "claude 2.1.3".
         client = cells[0].split(maxsplit=1)[0] if cells[0] else ""
         if len(cells) == len(COLUMNS) and client in CLIENTS:
-            rows.append(line)
+            # Normalized, so the same row re-pasted with different cell spacing dedupes.
+            rows.append(" | ".join(cells))
     return rows
 
 

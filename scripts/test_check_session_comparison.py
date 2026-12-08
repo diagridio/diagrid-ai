@@ -50,6 +50,8 @@ def main() -> int:
         ("no files at all", verdict([], ""), True),
         ("indented rows still count", verdict(skill, f"  {MAIN}\n  {BRANCH}\n"), True),
         ("the same row pasted twice counts once", verdict(skill, f"{BRANCH}\n{BRANCH}\n"), False),
+        ("the same row with different cell spacing counts once",
+         verdict(skill, f"{BRANCH}\n{BRANCH.replace(' | ', '|')}\n"), False),
         ("header and divider are not rows", None if len(metrics_rows(TWO)) == 2 else "x", True),
     ]
 
