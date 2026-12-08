@@ -1,0 +1,2 @@
+# Maven build output, test reports and the sidecar logs the integration tests write.
+target/

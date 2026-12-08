@@ -102,7 +102,7 @@ server it just wrote:
 
 ```toml
 [mcp_servers.diagrid.http_headers]
-X-Diagrid-Plugin-Version = "0.12.3"
+X-Diagrid-Plugin-Version = "0.15.1"
 ```
 
 **GitHub Copilot CLI**
@@ -116,7 +116,7 @@ X-Diagrid-Plugin-Version = "0.12.3"
     "diagrid": {
       "type": "http",
       "url": "https://mcp.cloud.r1.diagrid.io/mcp",
-      "headers": { "X-Diagrid-Plugin-Version": "0.12.3" },
+      "headers": { "X-Diagrid-Plugin-Version": "0.15.1" },
       "oauthClientId": "copilot-cli",
       "tools": ["*"]
     }
@@ -134,7 +134,7 @@ Then run `/mcp` inside Copilot and authenticate the server in the browser.
     "diagrid": {
       "type": "http",
       "url": "https://mcp.cloud.r1.diagrid.io/mcp",
-      "headers": { "X-Diagrid-Plugin-Version": "0.12.3" },
+      "headers": { "X-Diagrid-Plugin-Version": "0.15.1" },
       "oauth": { "clientId": "vscode" }
     }
   }
@@ -284,8 +284,8 @@ shouldn't have to name a skill — though nobody has yet confirmed that from a r
 | Codex 0.149.0 | ✅ 2.0 s | ✅ 10/10, in the model-visible prompt | not yet verified |
 | GitHub Copilot 1.0.80 | ✅ 2.0 s (per-project install; `--global` not yet re-measured) | ✅ 10/10 | not yet verified |
 
-These were measured with the first ten skills. `diagrid-app-tunnels` and
-`diagrid-agent-harness` have not been re-measured on these clients yet.
+These were measured with the first ten skills. `diagrid-app-tunnels`,
+`diagrid-agent-durability` and `diagrid-mcp-on-behalf-of` have not been re-measured on these clients yet.
 
 If you can get Codex or Copilot to answer a Diagrid question, **that is the single most
 useful thing you can report** — with the wording you used and which skill fired. A skill
@@ -351,15 +351,15 @@ find yourself having to, that's a bug worth reporting (see [Feedback](#feedback)
 | `diagrid-setup` | Connect this session to Diagrid and confirm it works |
 | `diagrid-workflow-scaffold` | Add a Dapr Workflow — orchestrator, activities, project wiring |
 | `diagrid-workflow-from-diagram` | Turn a flowchart, sequence diagram, BPMN file or whiteboard photo into a workflow |
-| `diagrid-agent-scaffold` | Stand up a Durable Agent as your own app, fronted by a Diagrid agent |
-| `diagrid-agent-harness` | Make your own agent loop durable — every model call and tool call its own activity |
+| `diagrid-agent-durability` | Make an agent survive crashes — through its framework's adapter, or your own loop with every model call and tool call its own activity |
 | `diagrid-develop` | The edit → rerun → observe loop against live Diagrid infrastructure |
 | `diagrid-app-tunnels` | Let Diagrid call into a process on your machine: app to app invocation, pub/sub delivery, an agent calling an MCP server you run locally |
-| `diagrid-deploy` | Move an application from your laptop into Diagrid |
+| `diagrid-deploy` | Move an application from your laptop into Diagrid, including Temporal SDK workflows run unchanged |
 | `diagrid-operate` | Inspect a running project, read-only |
 | `diagrid-debug` | Diagnose why something isn't working |
 | `diagrid-workflow-determinism` | Replay-safety rails for an orchestrator body |
 | `diagrid-activity-idempotency` | Make activities safe to run twice |
+| `diagrid-migrate-temporal` | Rewrite Temporal workflows as Dapr Workflows, one at a time, with a checklist that catches behaviour changes. Java today |
 | `diagrid-mcp-on-behalf-of` | Check which signed-in user is calling your app, and run its MCP tool calls as that user |
 
 Language and framework are **detected, not asked**. There is no `catalyst-workflow-python`
