@@ -13,7 +13,7 @@ Before you open such a pull request:
 2. Run the same case on your branch and note its row.
 3. Paste both rows into the PR description under a `Before and after` heading, labelled `main` and `branch`. Each row is the table row the script prints, with the same columns.
 
-The `session-comparison` check fails the pull request when the description has fewer than two such rows. It checks that they are there, not what they say; the reviewer judges the numbers.
+The `session-comparison` check fails the pull request when the description has fewer than two distinct such rows (the same row pasted twice counts once). It checks that they are there, not what they say; the reviewer judges the numbers.
 
 ## Other checks
 

@@ -49,9 +49,9 @@ def main() -> int:
         ("no gated file, no comparison", verdict(other, ""), True),
         ("no files at all", verdict([], ""), True),
         ("indented rows still count", verdict(skill, f"  {MAIN}\n  {BRANCH}\n"), True),
+        ("the same row pasted twice counts once", verdict(skill, f"{BRANCH}\n{BRANCH}\n"), False),
+        ("header and divider are not rows", None if len(metrics_rows(TWO)) == 2 else "x", True),
     ]
-
-    assert len(metrics_rows(TWO)) == 2, "header and divider must not count as rows"
 
     failures = 0
     for name, problem, should_pass in cases:

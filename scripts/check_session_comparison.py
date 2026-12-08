@@ -49,12 +49,13 @@ def verdict(paths: list[str], body: str) -> str | None:
     touched = touches_gated(paths)
     if not touched:
         return None
-    found = len(metrics_rows(body))
+    # Identical rows count once: the same row pasted twice is not a before and after.
+    found = len(set(metrics_rows(body)))
     if found >= ROWS_NEEDED:
         return None
     return (
         f"{len(touched)} skill or command file(s) changed, but the PR description has "
-        f"{found} session_metrics row(s); {ROWS_NEEDED} are required.\n\n"
+        f"{found} distinct session_metrics row(s); {ROWS_NEEDED} are required.\n\n"
         "Run the connect-an-agent case once on main and once on this branch, then paste\n"
         "both rows (the output of `python3 scripts/session_metrics.py --latest`) under\n"
         "a 'Before and after' heading, labelled main and branch.\n\n"
