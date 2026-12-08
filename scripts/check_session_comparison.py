@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Fail a pull request that changes skills or commands without a before-and-after session comparison.
+
+A skill change can quietly make the connect flow slow again: an extra question,
+a serial call, a longer skill. The evals grade correctness only, so the PR
+description must carry two rows from scripts/session_metrics.py for the
+connect-an-agent case, one measured on main and one on the branch. This gate
+only checks that the rows are there. A reviewer judges the numbers.
+
+Run: PR_BODY="..." python3 scripts/check_session_comparison.py [base-ref]
+"""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from session_metrics import CLIENTS, COLUMNS  # noqa: E402
+
+REPO = Path(__file__).resolve().parent.parent
+GATED_PREFIXES = ("skills/", "commands/")
+ROWS_NEEDED = 2
+
+
+def metrics_rows(body: str) -> list[str]:
+    """Table rows in the shape session_metrics.py prints: one cell per column, a known client first."""
+    rows = []
+    for line in body.splitlines():
+        line = line.strip()
+        if not (line.startswith("|") and line.endswith("|")):
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if len(cells) == len(COLUMNS) and cells[0] in CLIENTS:
+            rows.append(line)
+    return rows
+
+
+def touches_gated(paths: list[str]) -> list[str]:
+    return sorted(p for p in paths if p.startswith(GATED_PREFIXES))
+
+
+def verdict(paths: list[str], body: str) -> str | None:
+    """None when the PR passes, else why it fails."""
+    touched = touches_gated(paths)
+    if not touched:
+        return None
+    found = len(metrics_rows(body))
+    if found >= ROWS_NEEDED:
+        return None
+    return (
+        f"{len(touched)} skill or command file(s) changed, but the PR description has "
+        f"{found} session_metrics row(s); {ROWS_NEEDED} are required.\n\n"
+        "Run the connect-an-agent case once on main and once on this branch, then paste\n"
+        "both rows (the output of `python3 scripts/session_metrics.py --latest`) under\n"
+        "a 'Before and after' heading, labelled main and branch."
+    )
+
+
+def git(*args: str) -> str:
+    return subprocess.run(["git", *args], cwd=REPO, capture_output=True, text=True, check=True).stdout
+
+
+def main(argv: list[str]) -> int:
+    base = argv[1] if len(argv) > 1 else "origin/main"
+    body = os.environ.get("PR_BODY", "")
+    try:
+        merge_base = git("merge-base", base, "HEAD").strip()
+        changed = git("diff", "--name-only", merge_base, "HEAD").splitlines()
+    except subprocess.CalledProcessError as exc:
+        print(f"cannot diff against {base}: {exc.stderr}", file=sys.stderr)
+        return 1
+
+    problem = verdict(changed, body)
+    if problem:
+        print(problem, file=sys.stderr)
+        return 1
+    print("no session comparison required, or both rows present")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
