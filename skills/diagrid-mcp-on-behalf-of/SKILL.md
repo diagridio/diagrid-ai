@@ -208,8 +208,9 @@ local too.
 user to send one request to the app through Diagrid as themselves. The "Ask the agent who
 you are" step of the enterprise-identity quickstart for their language shows the command,
 and `diagrid-app-tunnels` section 3 ("As the signed-in user") gives the filtered form that
-prints only the status and the answer. Ask the user to share only those two lines: the
-unfiltered output carries a credential.
+prints only the status line and the answer, however many lines the answer runs to. Ask
+the user to share only that filtered output, whole: the unfiltered output carries a
+credential.
 
 Right after the tunnel opens, the first call can answer 502. Retry it once. Expect 200,
 the app reporting the user's subject, and the MCP server's log reporting that same
