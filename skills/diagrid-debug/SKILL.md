@@ -300,7 +300,7 @@ not retry at all, because a permanent refusal retried presents to the user as a 
 
 | Kind | What to do |
 | --- | --- |
-| `denied` | The whole response was withheld at this level. Tell the user in plain words that you can't see it because of their organization's setting for what AI tools may read, and link the console (section 8). The admin route is an option you mention once, never something you ask for. |
+| `denied` | The whole response was withheld at the organization's data-sharing level (e.g. `metadata`). Tell the user in plain words that you can't see it because of their organization's setting for what AI tools may read, and link the console (section 8). The admin route is an option you mention once, never something you ask for. |
 | `no-policy` | A server-side gap — the operation has no reviewed data-sharing policy. Not something the caller can work around. Report it as a platform gap. |
 | `unfilterable` | The response could not be parsed, usually because it was truncated at the size limit. Ask for fewer results per page. |
 
