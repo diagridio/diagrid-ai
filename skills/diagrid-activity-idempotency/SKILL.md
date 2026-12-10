@@ -213,9 +213,10 @@ than reconstructing it in the body, so it is visible to a reviewer.
   `customStatus` are **removed from the response**, not returned empty. When you are
   checking history to find out whether a duplicate occurred, you cannot see payloads over
   MCP at that level. Tell the user in plain words: "I can't see what each activity took in
-  or returned, because your organization doesn't let AI tools read that data. So I can't
-  tell from the run history whether the activity ran twice. The console shows the history
-  in full: <link>." Mention once that an admin of their organization can ask Diagrid to
+  or returned, because your organization doesn't let AI tools read that data. I can see
+  whether the activity was retried, but without what each attempt took in or returned I
+  can't tell whether the side effect happened twice. The console shows the history in
+  full: <link>." Mention once that an admin of their organization can ask Diagrid to
   change the setting. Never say "the activity returned nothing", which the user has no way
   to detect as wrong. Never forge a data-sharing header and never ask for the setting to
   change so you can finish an answer. Avoid "data-sharing level" and "withheld" with the
