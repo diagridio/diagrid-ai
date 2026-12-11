@@ -236,3 +236,13 @@ MCP call it came from the server's access policy.
 is not SPIFFE JWT. See section 3.
 
 Docs: https://docs.diagrid.io/develop/agents/enterprise-identity
+
+## Rules
+
+- **Use the Diagrid MCP tools for everything in Diagrid.**
+- **If the client blocks a `diagrid_*` call, stop.** Tell the user which call was
+  blocked, with its arguments, and ask them to approve this one call. Suggest a standing
+  allow in their client's permissions only for a read-only tool that returns no
+  credentials or connection secrets, or if they ask for it. Then retry that same call
+  once. If they decline, stop and say so. Do not route around a block through the CLI, a
+  script or an equivalent tool.
