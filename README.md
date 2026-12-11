@@ -1,7 +1,6 @@
 # diagrid-ai
 
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.diagrid%2Fmcp-blue)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.diagrid/mcp)
-[![npm](https://img.shields.io/npm/v/@diagrid/catalyst-ai-install)](https://www.npmjs.com/package/@diagrid/catalyst-ai-install)
 [![lint](https://github.com/diagridio/diagrid-ai/actions/workflows/lint.yaml/badge.svg)](https://github.com/diagridio/diagrid-ai/actions/workflows/lint.yaml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
@@ -224,7 +223,7 @@ so clients with a registry-backed server gallery can find it there. The earlier 
 | Claude Code | ✅ 13/13 | ✅ with 10 skills; not yet re-checked with 13 | ✅ the right skill fires unprompted |
 | Codex | ✅ 13/13 | ✅ in the model-visible prompt, with 10 skills; not yet re-checked with 13 | not yet verified |
 | GitHub Copilot CLI | ✅ 13/13 | ✅ per-project install, with 10 skills; not yet re-checked with 13; `--global` is not read | not yet verified |
-| VS Code (Copilot Chat) | ✅ 13/13 | not yet verified | not yet verified |
+| VS Code (Copilot Chat) | ✅ 13/13 (same installer as Copilot CLI) | not yet verified | not yet verified |
 | claude.ai | MCP only | MCP only | ✅ answered who was signed in |
 
 CI runs the real installer for Claude Code, Codex and Copilot on every pull request and
