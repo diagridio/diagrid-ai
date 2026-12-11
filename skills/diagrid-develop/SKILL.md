@@ -75,40 +75,54 @@ hands them out through one tool.
    `DAPR_API_TOKEN`, `DAPR_GRPC_ENDPOINT` and `DAPR_HTTP_ENDPOINT`. It is a
    write-consent tool and its calls are audited, so the client may ask the user to
    approve it.
-3. Start the process (the app, agent or MCP server) with those three values in its
-   environment, in whichever of these ways your shell tool allows. Run it yourself, in
-   the background:
-   - **Inline on the command:**
+3. **Store the values one way: a `.env` file in the project folder.** Write the three
+   values (and `APP_ID`) to `.env` next to the app's code. If `.env` already exists, add
+   or update only those keys and keep its other lines. Never use a temp file, the
+   session scratchpad or `/tmp`, and never set them only on the command line. A run the user
+   cannot repeat without you is not done. Make sure `.env` is listed in `.gitignore`, and
+   add it if it isn't. Keep the app's dependencies in the project too (`.venv`,
+   `node_modules`), not in the scratchpad. An app that will run through a tunnel
+   (an app tunnel, see `diagrid-app-tunnels`) gets these values from `dev run`
+   instead: do not write them to its `.env`, and remove them if they are already there,
+   because the `.env` that command loads would replace the injected values with the saved
+   ones.
+4. **Start the process** (the app, agent or MCP server) in the background with that file
+   loaded, using the user's own run command and the app's own port or server flags if it
+   has any. The quickstart samples don't read `.env` themselves, so load it:
 
-     ```
-     DAPR_API_TOKEN=<token> DAPR_GRPC_ENDPOINT=<grpc> DAPR_HTTP_ENDPOINT=<http> APP_ID=<app-id> uv run main.py
-     ```
+   | Stack | Command |
+   | --- | --- |
+   | Python with uv | `uv run --env-file .env main.py` |
+   | Node or TypeScript | `node --env-file=.env dist/main.js` |
+   | Anything else | `sh -c 'set -a; . ./.env; set +a; exec <run command>'` |
 
-   - **A `.env` file in the app's folder.** The quickstart samples don't read `.env`
-     themselves, so load it into the process's environment when you start it: with
-     `uv run --env-file .env main.py`, or with `set -a; . ./.env; set +a` in the same shell
-     before the run command. Make sure `.env` is listed in `.gitignore`, and add it if it
-     isn't.
-   - **Your tool's own environment option**, if it has one.
+   The last row reads `.env` as shell, so write each value shell-safe: single-quote any
+   value with spaces, `$` or quotes. If the stack has a dotenv loader of its own, use it
+   instead.
 
-   Use the user's own run command in place of `uv run main.py`, and the app's own port
-   or server flags if it has any (a web app started with `uv run uvicorn main:app
-   --port 5001` for example). A pure workflow worker dials Diagrid outbound and needs
-   no inbound port.
+   A pure workflow worker dials Diagrid outbound and needs no inbound port.
+
+   **Tell the user the exact command** that reruns the app from the project folder, and
+   that `.env` holds the connection. If the project's own start script (`npm start`) does
+   not load `.env`, change it only when it is a plain `node <entry>` and `node --version`
+   is 22.9 or later: then make it `node --env-file-if-exists=.env <entry>` (the
+   `-if-exists` form keeps a run without `.env`, such as CI or a container, starting) and
+   tell the user you did. Otherwise (`ts-node`, `tsx`, `next start`, extra flags, or an
+   older Node) leave the script as it is and give the user the command from the table.
 
    Note the process ID. Once you have checked the run, stop the process, unless the user
    wants it kept running. A process started in the background can outlive the session.
    If it keeps running, tell the user that it is running, its process ID, and the command
    that stops it (`kill <pid>`).
-4. **These are local-dev values, not production secrets.** A deployed app gets its own
+5. **These are local-dev values, not production secrets.** A deployed app gets its own
    injected by the platform. Never paste `DAPR_API_TOKEN` into the chat, a pull request,
    an issue or a commit, and do not print it back to check it (`echo`, `env`, `cat .env`).
    Beyond that it needs no special handling.
-5. On a crash or a restart, reuse the same environment. If the token is no longer in hand,
-   call the tool again.
-6. If `diagrid_get_connection` is missing or refused, say that it is unavailable to
+6. On a crash or a restart, rerun the same command: the file is already there. If it is
+   gone, call the tool again.
+7. If `diagrid_get_connection` is missing or refused, say that it is unavailable to
    this role or server, and stop. There is no other route to these values.
-7. If the process cannot reach Diagrid or a package registry from inside a sandbox, ask
+8. If the process cannot reach Diagrid or a package registry from inside a sandbox, ask
    the user to allow network access before reporting the run as blocked. Codex's default
    sandbox has no network; `codex -c sandbox_workspace_write.network_access=true` allows
    it for one session.
@@ -184,7 +198,7 @@ This is the quickest way to see what durability buys:
    one, otherwise stop the process.
 2. `diagrid_get_workflow_run` now shows the run **RUNNING and waiting for a worker**, not
    failed. The steps that finished are already in its history.
-3. Restart the process with the same connection values (section 3, step 5).
+3. Restart the process with the same connection values (section 3, step 6).
 4. When the run completes, its history shows that every step that finished before the
    crash ran once, and only the step the crash cut off ran again.
 
@@ -266,8 +280,8 @@ Two quieter failure modes with no error to search for:
 - **Use `default`; only if it is absent, offer to create a project and wait for the user's
   agreement.** Never reuse a misconfigured project. Check the project name before the first
   call of a session.
-- **Set the connection values inline, in a gitignored `.env`, or through your tool's
-  environment option**, and never paste `DAPR_API_TOKEN` into chat, a pull request, an
+- **Keep the connection in a gitignored `.env` in the project folder**, tell the user the
+  rerun command, and never paste `DAPR_API_TOKEN` into chat, a pull request, an
   issue or a commit.
 - **Do not fall back to anything else when a tool is missing or refused.** Say it is
   unavailable to this role or server, and stop.

@@ -420,9 +420,8 @@ hours, and they all fail *silently* or with an unhelpful error.
   `output` and `customStatus` are *withheld*, not empty. A run that shows no output may
   have produced plenty.
 - **Connection values are for local dev only.** A deployed app gets its own from the
-  platform. They go inline on the launch command, into a gitignored `.env` in the app's
-  folder, or through your tool's environment option, and never into chat, a pull request
-  or a commit.
+  platform. They go into a gitignored `.env` in the project folder, loaded by the run
+  command, and never into chat, a pull request or a commit.
 - **The skills use the Diagrid MCP tools for everything in Diagrid**, except opening an
   app tunnel. Never a public tunnel (cloudflared, ngrok) for that: it bypasses the App
   ID's identity and access policy.
