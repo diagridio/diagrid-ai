@@ -82,7 +82,7 @@ hands them out through one tool.
    cannot repeat without you is not done. Make sure `.env` is listed in `.gitignore`, and
    add it if it isn't. Keep the app's dependencies in the project too (`.venv`,
    `node_modules`), not in the scratchpad. An app that will run through a tunnel
-   (`diagrid dev run`, see `diagrid-app-tunnels`) gets these values from `dev run`
+   (an app tunnel, see `diagrid-app-tunnels`) gets these values from `dev run`
    instead: do not write them to its `.env`, and remove them if they are already there,
    because the `.env` that command loads would replace the injected values with the saved
    ones.
