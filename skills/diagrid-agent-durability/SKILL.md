@@ -174,10 +174,23 @@ user's default project, so if you cannot tell which you hold, omit the parameter
 cannot build a link you trust, print the identifiers as plain text.
 
 **An absent field is not an empty one.** At the default `metadata` data-sharing level,
-Diagrid's MCP tools remove a run's `input`, `output` and `customStatus`. Never report a
-missing payload as "the agent produced no output": say it was not shared at this
-organization's data-sharing level and link the console run. Never forge a data-sharing
-header, and never ask an administrator to raise the level so you can finish an answer.
+Diagrid's MCP tools remove a run's `input`, `output` and `customStatus`. The level is set
+by Diagrid for each organization; there is no console page for it. Never forge a
+data-sharing header, and never ask an administrator to change the setting so you can
+finish an answer.
+
+So never report a missing payload as "the agent produced no output". Tell the user in
+plain words what you can't see, that the organization's setting for what AI tools may
+read is the reason, and that they can open the run in the console. Mention once, as an
+option, that an admin of their organization can ask Diagrid to change the setting.
+Example:
+"I can't see this agent run's output. Your organization lets AI tools like me read a
+run's names, statuses, timings and errors, but not the data it takes in or returns. That
+doesn't mean the output was empty. You can open the run in the Diagrid console to see
+it: <link>. If you want AI tools to read this data too, an admin of your organization
+can ask Diagrid to change the setting."
+Avoid "data-sharing level", "metadata level" and "withheld" with the user unless they
+used them first.
 
 ## Rules
 
@@ -191,4 +204,4 @@ header, and never ask an administrator to raise the level so you can finish an a
   language has no installable adapter instead of guessing one.
 - **No tunnel for a run started from this machine.**
 - **The crash test is opt-in.** Offer it after the first run; run it when asked.
-- **Never report a withheld field as an empty result**, and never guess at a console URL.
+- **Never report a hidden field as an empty result**, and never guess at a console URL.
