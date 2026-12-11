@@ -61,10 +61,12 @@ the platform creates `agent-registry` and refuses one created by hand. A sample'
 
 ## 3. Use the project named `default`, and budget it
 
-**Do not create a project.** Every organization gets `default`, with managed pub/sub, a
-managed KV store, the workflow store and agent infrastructure already attached. It is not
-recreated if someone deletes it: check with `diagrid_list_projects`, and if it is gone,
-ask which project to use.
+**Use `default`; only if it is absent, offer to create a project and wait for the user's
+agreement.** Every organization gets `default`, with managed pub/sub, a managed KV store,
+the workflow store and agent infrastructure already attached. It is not recreated if
+someone deletes it: check with `diagrid_list_projects`. If it is gone, follow "If
+`default` is absent" in `diagrid-setup`; it covers a project the user names and creating
+a new one.
 
 A project holds **one managed pub/sub and one managed KV store** on every plan, so no plan
 upgrade is the fix. A coordinator with specialists shares that one broker and separates
@@ -186,7 +188,8 @@ header, and never ask an administrator to raise the level so you can finish an a
   need.
 - **Use the adapter when there is one.** Take the loop over only when there is not.
 - **Read `diagrid_get_resource_schema` before applying a manifest.**
-- **Do not create a project.** Use `default`.
+- **Use `default`; only if it is absent, offer to create a project and wait for the user's
+  agreement.**
 - **Do not name a package coordinate you have not resolved**, and say plainly when a
   language has no installable adapter instead of guessing one.
 - **No tunnel for a run started from this machine.**
