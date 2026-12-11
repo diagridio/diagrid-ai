@@ -24,6 +24,11 @@ REPO = Path(__file__).resolve().parent.parent
 GATED_PREFIXES = ("skills/", "commands/")
 ROWS_NEEDED = 2
 
+# The first word of a row's client cell. session_metrics.py labels Claude Code
+# rows "claude-code", while CLIENTS is keyed by the --client value "claude", so
+# take both.
+ROW_CLIENTS = set(CLIENTS) | {"claude-code"}
+
 
 def metrics_rows(body: str) -> list[str]:
     """Table rows in the shape session_metrics.py prints: one cell per column, a known client first."""
@@ -33,9 +38,9 @@ def metrics_rows(body: str) -> list[str]:
         if not (line.startswith("|") and line.endswith("|")):
             continue
         cells = [c.strip() for c in line.strip("|").split("|")]
-        # The client cell carries its version, e.g. "claude 2.1.3".
+        # The client cell carries its version, e.g. "claude-code 2.1.3".
         client = cells[0].split(maxsplit=1)[0] if cells[0] else ""
-        if len(cells) == len(COLUMNS) and client in CLIENTS:
+        if len(cells) == len(COLUMNS) and client in ROW_CLIENTS:
             # Normalized, so the same row re-pasted with different cell spacing dedupes.
             rows.append(" | ".join(cells))
     return rows
