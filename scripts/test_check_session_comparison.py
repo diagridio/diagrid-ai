@@ -22,8 +22,9 @@ def metrics(client: str, **over) -> dict:
 
 
 # Rows from session_metrics.row itself, so the gate cannot drift from what the script prints.
-MAIN = row(metrics("claude 2.1.3"))
-BRANCH = row(metrics("claude 2.1.3", plugin="0.9.2", tokens_in=900, wall_seconds=170))
+# "claude-code" is the label read_claude gives a Claude Code session.
+MAIN = row(metrics("claude-code 2.1.3"))
+BRANCH = row(metrics("claude-code 2.1.3", plugin="0.9.2", tokens_in=900, wall_seconds=170))
 CODEX = row(metrics("codex", model=None, plugin=None, tokens_in=None, tokens_out=None, model_requests=None,
                     skills={}, skill_bytes=0, wall_seconds=None))
 TWO = f"## Before and after\n\nmain\n{HEADER}\n{DIVIDER}\n{MAIN}\n\nbranch\n{BRANCH}\n"
@@ -41,11 +42,13 @@ def main() -> int:
         ("rows from two clients", verdict(skill, f"{MAIN}\n{CODEX}\n"), True),
         ("one valid row and one with a wrong cell count", verdict(skill, f"{MAIN}\n| claude | opus |\n"), False),
         ("one valid row and one from an unknown client",
-         verdict(skill, f"{MAIN}\n{BRANCH.replace('claude', 'bard', 1)}\n"), False),
+         verdict(skill, f"{MAIN}\n{BRANCH.replace('claude-code', 'bard', 1)}\n"), False),
         ("one valid row and one with an empty client cell",
-         verdict(skill, f"{MAIN}\n{BRANCH.replace('claude 2.1.3', '', 1)}\n"), False),
+         verdict(skill, f"{MAIN}\n{BRANCH.replace('claude-code 2.1.3', '', 1)}\n"), False),
         ("a client without a recorded version still counts",
-         verdict(skill, f"{MAIN}\n{BRANCH.replace('claude 2.1.3', 'claude', 1)}\n"), True),
+         verdict(skill, f"{MAIN}\n{BRANCH.replace('claude-code 2.1.3', 'claude-code', 1)}\n"), True),
+        ("a row labelled with the --client name counts",
+         verdict(skill, f"{MAIN}\n{BRANCH.replace('claude-code 2.1.3', 'claude 2.1.3', 1)}\n"), True),
         ("no gated file, no comparison", verdict(other, ""), True),
         ("no files at all", verdict([], ""), True),
         ("indented rows still count", verdict(skill, f"  {MAIN}\n  {BRANCH}\n"), True),
