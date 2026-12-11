@@ -90,7 +90,10 @@ diagrid dev run --project <project> --id <app-id> --app-port <port> --yes -- <co
   gitignored `.env` that the command itself loads:
   `-- sh -c 'set -a; . ./.env; set +a; exec <command>'`. Check that it is ignored
   (`git check-ignore .env`) and tell the user if it is not. Never let a `.env` override the
-  four values `dev run` injects. `-e NAME=value`, repeatable, is for **non-secret**
+  four values `dev run` injects: the shell form assigns every key in the file over the
+  environment. A `.env` written by `diagrid-develop` for a local run holds
+  `DAPR_API_TOKEN`, `DAPR_GRPC_ENDPOINT`, `DAPR_HTTP_ENDPOINT` and `APP_ID`; remove those
+  keys from it before tunneling the app and tell the user you did. `-e NAME=value`, repeatable, is for **non-secret**
   values only: it puts the value in the command line, the process list and the
   transcript.
 - **`--yes`** skips the confirmation prompt, which a background shell cannot answer.
