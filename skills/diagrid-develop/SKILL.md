@@ -81,7 +81,11 @@ hands them out through one tool.
    session scratchpad or `/tmp`, and never set them only on the command line. A run the user
    cannot repeat without you is not done. Make sure `.env` is listed in `.gitignore`, and
    add it if it isn't. Keep the app's dependencies in the project too (`.venv`,
-   `node_modules`), not in the scratchpad.
+   `node_modules`), not in the scratchpad. An app that will run through a tunnel
+   (`diagrid dev run`, see `diagrid-app-tunnels`) gets these values from `dev run`
+   instead: do not write them to its `.env`, and remove them if they are already there,
+   because the `.env` that command loads would replace the injected values with the saved
+   ones.
 4. **Start the process** (the app, agent or MCP server) in the background with that file
    loaded, using the user's own run command and the app's own port or server flags if it
    has any. The quickstart samples don't read `.env` themselves, so load it:
