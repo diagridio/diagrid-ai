@@ -5,8 +5,11 @@ part of the core package, with subpaths for Express and Fastify. Add the latest,
 MCP TypeScript SDK:
 
 ```bash
-npm install @diagrid/agent-core @modelcontextprotocol/sdk
+npm install @diagrid/agent-core @modelcontextprotocol/sdk express
 ```
+
+The snippets are ES modules: set `"type": "module"` in `package.json`, or use `.mts`
+files. To run TypeScript without a build step, use `npx tsx src/server.ts`.
 
 If `npm` answers 403 or 404, the user's `.npmrc` may send the `@diagrid` scope to a
 private registry. A scope setting wins over `--registry`, so add
@@ -45,7 +48,9 @@ import { createIdentityFetch } from '@diagrid/agent-core';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 
-const MCP_URL = `${process.env['DAPR_HTTP_ENDPOINT']}/v1.0/diagrid/mcp/crm-mcp`;
+// MCP_SERVER_NAME is the name of the user's MCPServer resource; set it in the dev run file's env.
+if (!process.env['MCP_SERVER_NAME']) throw new Error('MCP_SERVER_NAME is not set');
+const MCP_URL = `${process.env['DAPR_HTTP_ENDPOINT']}/v1.0/diagrid/mcp/${process.env['MCP_SERVER_NAME']}`;
 const identityFetch = createIdentityFetch();   // safe to share: reads the caller per request
 const daprApiToken = process.env['DAPR_API_TOKEN'];
 

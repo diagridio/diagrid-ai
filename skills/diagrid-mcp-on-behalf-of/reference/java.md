@@ -12,13 +12,18 @@ and put that version in the `pom.xml`:
   <version>0.4.0</version>
 </dependency>
 <dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-webmvc</artifactId>
+</dependency>
+<dependency>
   <groupId>io.modelcontextprotocol.sdk</groupId>
   <artifactId>mcp</artifactId>
   <version>2.0.0</version>
 </dependency>
 ```
 
-No BOM manages `mcp`, so give its version. 2.0.0 is the one Spring AI 2.0.0 is built
+`spring-boot-starter-webmvc` brings the servlet stack the filter needs; its version comes
+from the Spring Boot parent. No BOM manages `mcp`, so give its version. 2.0.0 is the one Spring AI 2.0.0 is built
 against.
 
 ## Verify the caller
@@ -40,8 +45,19 @@ In a controller:
 
 ```java
 import io.diagrid.ai.identity.VerifiedUser;
+import io.diagrid.springai.identity.OAuthFilter;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-VerifiedUser user = OAuthFilter.verifiedUser(request).orElseThrow();
+@RestController
+class AgentController {
+  @PostMapping("/agent/run")
+  String run(HttpServletRequest request) {
+    VerifiedUser user = OAuthFilter.verifiedUser(request).orElseThrow();
+    return "hello " + user.subject();
+  }
+}
 ```
 
 `VerifiedUser` has `subject()`, `tenant()`, `scopes()`, `claims()` and `issuerId()`.
@@ -64,9 +80,11 @@ import java.util.Map;
 
 static final String TOKEN_KEY = "diagrid.userToken";
 
-McpSyncClient connect() {
+// mcpServerName is the name of the user's MCPServer resource. Read it from configuration
+// (MCP_SERVER_NAME in the dev run file's env), never from the request or the model.
+McpSyncClient connect(String mcpServerName) {
   var transport = HttpClientStreamableHttpTransport.builder(System.getenv("DAPR_HTTP_ENDPOINT"))
-      .endpoint("/v1.0/diagrid/mcp/crm-mcp")
+      .endpoint("/v1.0/diagrid/mcp/" + mcpServerName)
       // Never follow a redirect: it would send the user's token to another origin.
       .customizeClient(client -> client.followRedirects(HttpClient.Redirect.NEVER))
       .httpRequestCustomizer((request, method, uri, body, context) -> {
@@ -98,8 +116,8 @@ McpSyncClient connect() {
 }
 
 // Call from the request handler, never at startup.
-String accountSummary(String accountId) {
-  McpSyncClient client = connect();   // one MCP session per inbound request
+String accountSummary(String mcpServerName, String accountId) {
+  McpSyncClient client = connect(mcpServerName);   // one MCP session per inbound request
   try {
     var result = client.callTool(new McpSchema.CallToolRequest(
         "account_summary", Map.of("account_id", accountId)));
@@ -115,7 +133,7 @@ String accountSummary(String accountId) {
 
 This is the one place the header is set in app code, because the identity package cannot
 reach the MCP SDK's threads. It uses the package's own constants and token, and does
-nothing else with the token. Call `connect()` from the request handler, never at startup,
+nothing else with the token. Call `connect(...)` from the request handler, never at startup,
 because `initialize()` is itself an MCP request and needs a caller. Open one session per
 inbound request and close it when the handler is done, as the other languages do. Do not
 share one client across requests: its MCP session belongs to the user who opened it, and a

@@ -107,7 +107,7 @@ organization; the `diagrid-app-tunnels` skill checks that both match.
 
    ```toml
    [mcp_servers.diagrid.http_headers]
-   X-Diagrid-Plugin-Version = "0.15.1"
+   X-Diagrid-Plugin-Version = "0.15.2"
    ```
 
 3. **Sign in.**
@@ -138,7 +138,7 @@ organization; the `diagrid-app-tunnels` skill checks that both match.
        "diagrid": {
          "type": "http",
          "url": "https://mcp.cloud.r1.diagrid.io/mcp",
-         "headers": { "X-Diagrid-Plugin-Version": "0.15.1" },
+         "headers": { "X-Diagrid-Plugin-Version": "0.15.2" },
          "oauthClientId": "copilot-cli",
          "tools": ["*"]
        }
@@ -167,7 +167,7 @@ organization; the `diagrid-app-tunnels` skill checks that both match.
        "diagrid": {
          "type": "http",
          "url": "https://mcp.cloud.r1.diagrid.io/mcp",
-         "headers": { "X-Diagrid-Plugin-Version": "0.15.1" },
+         "headers": { "X-Diagrid-Plugin-Version": "0.15.2" },
          "oauth": { "clientId": "vscode" }
        }
      }
