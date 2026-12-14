@@ -82,5 +82,5 @@ imported from `diagrid.identity.http`.
   connection and tunnel, as `diagrid-app-tunnels` describes.
 
 Reference: the `agents/langgraph/enterprise-identity` quickstart in
-`diagridio/catalyst-quickstarts`, and the docs at
+`diagrid-labs/diagrid-quickstarts`, and the docs at
 https://docs.diagrid.io/develop/agents/enterprise-identity.

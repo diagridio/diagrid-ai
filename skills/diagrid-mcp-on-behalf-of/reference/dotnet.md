@@ -111,4 +111,4 @@ disposing the factory's client.
   `diagrid-app-tunnels` describes.
 
 Reference: the `agents/microsoft-dotnet/enterprise-identity` quickstart in
-`diagridio/catalyst-quickstarts`.
+`diagrid-labs/diagrid-quickstarts`.

@@ -99,4 +99,4 @@ func accountSummary(ctx context.Context, client *http.Client, accountID string) 
   `diagrid-app-tunnels` describes.
 
 Reference: the `agents/langchaingo/enterprise-identity` quickstart in
-`diagridio/catalyst-quickstarts`.
+`diagrid-labs/diagrid-quickstarts`.

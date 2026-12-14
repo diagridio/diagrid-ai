@@ -83,4 +83,4 @@ the handler or from a tool the handler's model turn runs.
   `diagrid-app-tunnels` describes.
 
 Reference: the `agents/langgraphjs/enterprise-identity` quickstart in
-`diagridio/catalyst-quickstarts`.
+`diagrid-labs/diagrid-quickstarts`.
