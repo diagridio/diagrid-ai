@@ -84,10 +84,13 @@ For the workflow the user picked:
   `@WorkflowMethod(name = …)` value); an activity under its interface's
   `@ActivityInterface(namePrefix = …)` followed by its method name with the first letter
   capitalised (or the `@ActivityMethod(name = …)` value). Use one name constant for each,
-  with `registerWorkflow(NAME, Impl.class)` and `registerActivity(NAME, Impl.class)`.
-  Never register by class alone: `registerWorkflow(Class)` and `registerActivity(Class)`
-  use the class's canonical name, such as `io.example.HelloSaga.SagaWorkflowImpl`, which
-  is not the Temporal type name.
+  with `registerWorkflow(NAME, Impl.class)` and `registerActivity(NAME, Impl.class)`, and
+  use the same constant when calling: `ctx.callActivity(NAME, …)`,
+  `ctx.callChildWorkflow(NAME, …)` and `scheduleNewWorkflow(NAME, …)`.
+  Never register or start by class alone: `registerWorkflow(Class)`,
+  `registerActivity(Class)` and `scheduleNewWorkflow(Class)` use the class's canonical
+  name, such as `io.example.HelloSaga.SagaWorkflowImpl`, which is not the Temporal type
+  name.
 - Add the Dapr Java SDK through `io.dapr:dapr-sdk-bom` and `io.dapr:dapr-sdk-workflows`,
   and add `io.dapr:testcontainers-dapr` for the test.
 - Keep the Temporal SDK, its code and its tests in the build. They are the reference the
