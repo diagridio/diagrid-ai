@@ -81,9 +81,12 @@ For the workflow the user picked:
   change needs the user's approval, asked before you make it.
 - Register every workflow and activity under its **Temporal type name**, so callers and
   the start code keep working: a workflow under its interface's simple name (or the
-  `@WorkflowMethod(name = …)` value), an activity under its method name with the first
-  letter capitalised (or the `@ActivityMethod(name = …)` value). Use one name constant for
-  each. Never register by class: `registerWorkflow(Class)` uses the Java class name, which
+  `@WorkflowMethod(name = …)` value); an activity under its interface's
+  `@ActivityInterface(namePrefix = …)` followed by its method name with the first letter
+  capitalised (or the `@ActivityMethod(name = …)` value). Use one name constant for each,
+  with `registerWorkflow(NAME, Impl.class)` and `registerActivity(NAME, Impl.class)`.
+  Never register by class alone: `registerWorkflow(Class)` and `registerActivity(Class)`
+  use the class's canonical name, such as `io.example.HelloSaga.SagaWorkflowImpl`, which
   is not the Temporal type name.
 - Add the Dapr Java SDK through `io.dapr:dapr-sdk-bom` and `io.dapr:dapr-sdk-workflows`,
   and add `io.dapr:testcontainers-dapr` for the test.

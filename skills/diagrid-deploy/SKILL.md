@@ -203,8 +203,9 @@ it with only their connection changed. Use this when the user wants their Tempor
 to run on Diagrid as it is. To rewrite it on the Dapr SDK instead, that is a migration,
 not a deploy: use the `diagrid-migrate-temporal` skill.
 
-1. Find the project first. If the project the user names isn't there, you are most likely
-   signed in to another organization: say which organization you're in and stop. Never
+1. Find the project first, with `diagrid_list_projects`. If the project the user names
+   isn't there, you are most likely signed in to another organization: call
+   `diagrid_whoami`, say which organization you're in and stop. Never
    create a project for this; section 7 applies.
 2. Apply an `App` with `spec.workflowApi: temporal`, after checking that the name is
    free (above). Its name is the Temporal **namespace** the code must use. The field is
