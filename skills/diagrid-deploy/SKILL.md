@@ -203,7 +203,10 @@ it with only their connection changed. Use this when the user wants their Tempor
 to run on Diagrid as it is. To rewrite it on the Dapr SDK instead, that is a migration,
 not a deploy: use the `diagrid-migrate-temporal` skill.
 
-1. Apply an `App` with `spec.workflowApi: temporal`, after checking that the name is
+1. Find the project first. If the project the user names isn't there, you are most likely
+   signed in to another organization: say which organization you're in and stop. Never
+   create a project for this; section 7 applies.
+2. Apply an `App` with `spec.workflowApi: temporal`, after checking that the name is
    free (above). Its name is the Temporal **namespace** the code must use. The field is
    set at creation and never changed: an existing App cannot be switched, so create a new
    one. Diagrid refuses it unless the project runs workflows, its region supports the
@@ -212,12 +215,12 @@ not a deploy: use the `diagrid-migrate-temporal` skill.
    enabled, or a workflow state store connection": the user turns on the project's
    managed workflow store, or connects their own. Changing the project is theirs to
    approve. Give the App no endpoint: Temporal workers poll Diagrid, nothing calls them.
-2. Wait for its App ID to be `ready` (section 5).
-3. Call `diagrid_get_connection` for that App ID. Of what it returns, the Temporal client
+3. Wait for its App ID to be `ready` (section 5).
+4. Call `diagrid_get_connection` for that App ID. Of what it returns, the Temporal client
    needs two values. `DAPR_GRPC_ENDPOINT` without its scheme, as `host:443`, is the
    **address**. `DAPR_API_TOKEN` is the **API key**. Connect with TLS. Keep the token out
    of chat, as the tool says.
-4. Change only how the code connects: the address, the namespace, the API key and TLS.
+5. Change only how the code connects: the address, the namespace, the API key and TLS.
    Workers and workflows stay as they are, and need no Dapr sidecar and no app tunnel.
    If the code loads its connection with Temporal's environment configuration (Java
    `ClientConfigProfile.load()`, and its Go and Python counterparts), change no code:
@@ -240,7 +243,7 @@ not a deploy: use the `diagrid-migrate-temporal` skill.
    client.NewAPIKeyStaticCredentials(token)` and a TLS config; Python takes `api_key=`
    and `tls=True` on `Client.connect`. The Temporal CLI takes `--address`, `--namespace`,
    `--api-key` and `--tls`.
-5. Start the user's worker, then one workflow, and prove it ran: read the run back with
+6. Start the user's worker, then one workflow, and prove it ran: read the run back with
    `diagrid_get_workflow_run` and report its status. Hand back its console link
    (section 6).
 
