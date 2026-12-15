@@ -63,8 +63,11 @@ the platform creates `agent-registry` and refuses one created by hand. A sample'
 
 **Do not create a project.** Every organization gets `default`, with managed pub/sub, a
 managed KV store, the workflow store and agent infrastructure already attached. It is not
-recreated if someone deletes it: check with `diagrid_list_projects`, and if it is gone,
-ask which project to use.
+recreated if someone deletes it. Branch on `getDefaultProject` in the `diagrid_whoami`
+answer rather than on a project listing: it separates "still coming up" from "never
+arriving", and only the second is a reason to ask which project to use instead. Its
+`instruction` is also what says whether a project may be created here — follow it rather
+than deciding, and never create one while it reports `pending`.
 
 A project holds **one managed pub/sub and one managed KV store** on every plan, so no plan
 upgrade is the fix. A coordinator with specialists shares that one broker and separates
@@ -186,7 +189,10 @@ header, and never ask an administrator to raise the level so you can finish an a
   need.
 - **Use the adapter when there is one.** Take the loop over only when there is not.
 - **Read `diagrid_get_resource_schema` before applying a manifest.**
-- **Do not create a project.** Use `default`.
+- **Do not create a project** on your own judgement. Use `default`, read through
+  `getDefaultProject`, and let its `instruction` decide: it forbids a project for almost
+  every situation and permits one only where the default will never arrive, there is no
+  other project, and a created one would work. Never while it reports `pending`.
 - **Do not name a package coordinate you have not resolved**, and say plainly when a
   language has no installable adapter instead of guessing one.
 - **No tunnel for a run started from this machine.**

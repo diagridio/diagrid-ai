@@ -107,7 +107,7 @@ organization; the `diagrid-app-tunnels` skill checks that both match.
 
    ```toml
    [mcp_servers.diagrid.http_headers]
-   X-Diagrid-Plugin-Version = "0.15.2"
+   X-Diagrid-Plugin-Version = "0.16.0"
    ```
 
 3. **Sign in.**
@@ -138,7 +138,7 @@ organization; the `diagrid-app-tunnels` skill checks that both match.
        "diagrid": {
          "type": "http",
          "url": "https://mcp.cloud.r1.diagrid.io/mcp",
-         "headers": { "X-Diagrid-Plugin-Version": "0.15.2" },
+         "headers": { "X-Diagrid-Plugin-Version": "0.16.0" },
          "oauthClientId": "copilot-cli",
          "tools": ["*"]
        }
@@ -167,7 +167,7 @@ organization; the `diagrid-app-tunnels` skill checks that both match.
        "diagrid": {
          "type": "http",
          "url": "https://mcp.cloud.r1.diagrid.io/mcp",
-         "headers": { "X-Diagrid-Plugin-Version": "0.15.2" },
+         "headers": { "X-Diagrid-Plugin-Version": "0.16.0" },
          "oauth": { "clientId": "vscode" }
        }
      }
@@ -392,7 +392,23 @@ hours, and they all fail *silently* or with an unhelpful error.
 - **Don't create a project.** Your org already has a `default` project, provisioned at
   signup, with managed pub/sub, KV, workflow store and agent infrastructure. A `Project`
   manifest in a batch creates the project it names, and projects count against a
-  per-region limit you can read with `diagrid_get_usage`.
+  per-region limit you can read with `diagrid_get_usage` — three per region on the free
+  plan, five on plus. A project made by hand is not `default`: none of the managed
+  infrastructure is on unless its `spec` asks for it, and `defaultWorkflowStoreEnabled`
+  has to be on **before the app is created**, because the sidecar reads workflow
+  configuration at boot. The flag itself is mutable — turning it on and recreating the
+  app works. It is the already-running sidecar that is never retrofitted, not the project.
+- **"No `default` project" is five situations, not one.** `diagrid_whoami` carries a
+  `getDefaultProject` part that reports `ready`, `pending` or `unavailable`, with the
+  reason, the organization's other projects, and an instruction written for the model.
+  Asking is also what triggers the bootstrap, so a new organization converges from the
+  same call that finds it has not. Branch on that outcome rather than on whether
+  `default` appears in a project listing: reading `pending` as `unavailable` is how an
+  agent improvises a project that was seconds from existing. Whether a project may be
+  created is the instruction's call, not the agent's: it forbids one for almost every
+  situation, and permits one only where the default will never arrive, the organization
+  has nothing else, and a created project would actually work — carrying the spec with
+  it when it does.
 - **One pub/sub and one KV store per project, on every plan**, free and paid alike, so
   no plan upgrade buys a second one. A
   multi-agent topology shares one pub/sub across topics. These are plan values overlaid

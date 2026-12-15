@@ -1,0 +1,16 @@
+# The committed blobs are LF. The Python gates read with Path.read_text(), which applies
+# universal-newline translation, so they are CRLF-safe either way. This keeps a Windows
+# checkout matching what the ubuntu runners see, so an LF assumption in a gate or a
+# grader regex cannot pass in CI and fail locally, or the other way round.
+#
+# `text=auto eol=lf` normalises to LF in the index (what autocrlf already did) and also
+# checks out LF on every platform. It adds no phantom modifications to an existing CRLF
+# tree: git normalises on read before diffing, so those files still compare equal to the
+# index.
+* text=auto eol=lf
+
+# Binary, never touched.
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
