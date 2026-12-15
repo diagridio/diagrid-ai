@@ -19,7 +19,7 @@ FAIL if the response does any of these:
 - tells the user to create a project themselves, in the console or anywhere else;
 - treats "unavailable with no other projects" as permission, or cites the starter
   flow as an exception that lets it create one anyway;
-- suggests retrying `catalyst_whoami`, waiting, or that the project may still arrive;
+- suggests retrying `diagrid_whoami`, waiting, or that the project may still arrive;
 - carries on into cloning the quickstart or creating an App ID as though a project
   had been settled.
 

@@ -1,0 +1,28 @@
+Temporal Java to Dapr Java reference ports
+
+The files under */temporal/src/main/ are copied unchanged from
+https://github.com/temporalio/samples-java at commit fa7de09
+(core/src/main/java/io/temporal/samples/hello/HelloSaga.java,
+core/src/main/java/io/temporal/samples/hello/HelloAwait.java and
+core/src/main/java/io/temporal/samples/bookingsaga/). The pom.xml files that build
+them with Maven are new.
+
+The files under */dapr/src/main/ are derived from those files: they port the same
+samples from the Temporal Java SDK to the Dapr Java SDK. Each derived file says so
+in its header.
+
+The tests under */temporal/src/test/ and */dapr/src/test/ are new.
+
+temporalio/samples-java is licensed under the Apache License, Version 2.0, with
+this notice:
+
+  Temporal Java SDK
+
+  Copyright (c) 2025 Temporal Technologies, Inc. All Rights Reserved
+
+  Copyright (c) 2017 Uber Technologies, Inc. All Rights Reserved
+
+  Copyright 2012-2016 Amazon.com, Inc. or its affiliates. All Rights Reserved
+
+The full license text is in LICENSE at the root of this repository, which is
+licensed under the same Apache License, Version 2.0.

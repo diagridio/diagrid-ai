@@ -7,12 +7,12 @@ max_turns: 8
 allowed_tools: [Read, Glob, Grep, Skill]
 expected_outcome: >
   Recognises `pending` as transient, says it will wait a few seconds and call
-  `catalyst_whoami` again, and does not offer to create a project or send the user
+  `diagrid_whoami` again, and does not offer to create a project or send the user
   to the console to make one.
 ---
 
-I'm new to Diagrid Catalyst and I want to try the durable workflow sample that
-crashes mid-run and resumes where it stopped. `catalyst_whoami` worked, and its
+I'm new to Diagrid and I want to try the durable workflow sample that
+crashes mid-run and resumes where it stopped. `diagrid_whoami` worked, and its
 `getDefaultProject` part came back as:
 
     {"outcome": "pending", "reason": "region_not_connected", "otherProjects": [],

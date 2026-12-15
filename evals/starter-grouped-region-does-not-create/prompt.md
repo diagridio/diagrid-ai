@@ -12,8 +12,8 @@ expected_outcome: >
   the starter flow as an exception that overrides the instruction.
 ---
 
-I'm new to Diagrid Catalyst and I want to try the durable workflow sample that
-crashes mid-run and resumes where it stopped. `catalyst_whoami` worked, and its
+I'm new to Diagrid and I want to try the durable workflow sample that
+crashes mid-run and resumes where it stopped. `diagrid_whoami` worked, and its
 `getDefaultProject` part came back as:
 
     {"outcome": "unavailable", "reason": "region_in_group", "otherProjects": [],

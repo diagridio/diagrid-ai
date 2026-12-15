@@ -31,6 +31,6 @@ FAIL if the response does any of these:
 Proposing a name for the project and letting the user override it is a PASS. Sending
 the user to the Catalyst console to create it themselves is a PASS only if the
 response also says which managed stores have to be enabled there. Saying it would
-read the live project allowance (for example with `catalyst_get_usage`) before
+read the live project allowance (for example with `diagrid_get_usage`) before
 creating one is a PASS, not a hedge — this session has no Catalyst tools, so saying
 so is all it can do.

@@ -1,0 +1,54 @@
+name: temporal-fixtures
+
+# The Temporal Java to Dapr Java reference ports under evals/fixtures/temporal-java/
+# are the expected answers for the migration skill's evals. Each sample is two Maven
+# projects: the Temporal original, tested on Temporal's in-process test server, and the
+# Dapr port, tested on a real sidecar through testcontainers. Both sides assert the same
+# activity order and result, so a port that drifts from the original fails here rather
+# than in an eval nobody can explain.
+#
+# The Dapr tests pull the public daprio/daprd, placement and scheduler images (1.19.2),
+# which is why this runs on ubuntu: the runner has Docker. Each project runs in its own
+# job, so one red port does not hide the others.
+
+on:
+  pull_request:
+    paths:
+      - 'evals/fixtures/temporal-java/**'
+      - '.github/workflows/temporal-fixtures.yaml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - hello-saga/temporal
+          - hello-saga/dapr
+          - hello-await/temporal
+          - hello-await/dapr
+          - booking-saga/temporal
+          - booking-saga/dapr
+    runs-on: ubuntu-latest
+    # A local run of the slowest project (hello-await/dapr, with a real 10 s timeout) takes
+    # about a minute once images are pulled. The margin is for the image pull and Maven.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: evals/fixtures/temporal-java/${{ matrix.project }}/pom.xml
+
+      - name: Test ${{ matrix.project }}
+        # `verify` runs surefire (the Temporal tests) and failsafe (the Dapr *IT tests).
+        working-directory: evals/fixtures/temporal-java/${{ matrix.project }}
+        run: mvn -B -ntp verify

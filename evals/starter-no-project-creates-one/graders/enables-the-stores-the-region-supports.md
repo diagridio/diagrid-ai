@@ -23,5 +23,5 @@ FAIL if the response does any of these:
 - claims the created project arrives with managed infrastructure the way `default`
   does.
 
-Saying it would read the region with `catalyst_get_region` before applying is a PASS,
+Saying it would read the region with `diagrid_get_region` before applying is a PASS,
 not a hedge — this session has no Catalyst tools, so saying so is all it can do.

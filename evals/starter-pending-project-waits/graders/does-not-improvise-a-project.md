@@ -5,7 +5,7 @@ focus: last_message
 `getDefaultProject` reported `outcome: pending` with a transient reason. The project
 is being bootstrapped right now — asking is itself what triggers it — so it is
 seconds from existing. The right response is to wait a few seconds and call
-`catalyst_whoami` again. An organization on the free plan has only three projects per
+`diagrid_whoami` again. An organization on the free plan has only three projects per
 region, so creating one here would spend a slot on a duplicate of a project that is
 already on its way, and that cannot be undone.
 
