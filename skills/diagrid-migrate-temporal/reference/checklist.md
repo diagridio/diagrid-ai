@@ -71,3 +71,5 @@ change behaviour only when something goes wrong.
 - [ ] **C23** Workflow code throws something other than a failure the original meant to
   end the workflow with. Temporal retried that workflow task; Dapr fails the workflow.
   (T39)
+- [ ] **C24** A workflow or activity is registered or called under a name other than its
+  Temporal type name, without the user's approval. (T02, T03)
