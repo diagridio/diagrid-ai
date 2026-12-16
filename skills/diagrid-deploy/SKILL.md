@@ -151,6 +151,11 @@ right resource type, and check `diagrid_list_apps`, `diagrid_list_agents` and
 servers. A `dry_run` that says `would_replace` for a name held by another kind does not
 mean the name is free; the real apply is refused. Pick another name.
 
+When the name is held by a resource of the same kind, usually one left from an earlier
+run, applying it replaces that resource. Don't do that silently, and don't quietly invent
+another name either: tell the user what exists under the name and ask whether to reuse
+it, replace it, or use a different name.
+
 ### Which kind to apply
 
 | Deploying | Kind | Who owns the identity |
