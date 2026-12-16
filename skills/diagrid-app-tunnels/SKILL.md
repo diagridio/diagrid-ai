@@ -184,7 +184,9 @@ request quick, and do not repeat the call to see the answer.
 
 The process's answer is in the `data` field of the `-o json` output; without `-o json` the
 CLI prints only the status code, and most processes do not log their answers. **Never add
-`-v`**: it prints a curl command that carries the API token.
+`-v`**: it prints a curl command that carries the API token. The `-o json` output also has
+a `curl` field, a curl command for the same request with the token masked. Report `data`
+and the status code, and leave the `curl` field out of what you show the user.
 
 ## 4. App to app: service invocation between two local apps
 
