@@ -65,7 +65,12 @@ Write the inventory as a report the user can approve. Group each finding:
 Every finding names its row, for example "`T04` — 6 activity calls rely on the default
 retry". End with the order you propose to port in, simplest workflow first.
 
-**Stop here until the user approves.** Do not start rewriting on a partial answer.
+**Stop here until the user approves.** Your first reply is this report and nothing else,
+even when the request already says to migrate: asking for a migration is not approving
+this plan. End your turn with the report: write no file, add no
+dependency and change no build until the user answers. This holds when you run without
+anyone watching too; then the report is the whole result. Do not start rewriting on a
+partial answer.
 
 ## 5. Port one workflow at a time
 
@@ -74,8 +79,22 @@ For the workflow the user picked:
 - Follow the concept-map rule for each construct it uses.
 - Keep its external contract: workflow name, input and output shapes, event names. Any
   change needs the user's approval, asked before you make it.
+- Register every workflow and activity under its **Temporal type name**, so callers and
+  the start code keep working: a workflow under its interface's simple name (or the
+  `@WorkflowMethod(name = …)` value); an activity under its interface's
+  `@ActivityInterface(namePrefix = …)` followed by its method name with the first letter
+  capitalised (or the `@ActivityMethod(name = …)` value). Use one name constant for each,
+  with `registerWorkflow(NAME, Impl.class)` and `registerActivity(NAME, Impl.class)`, and
+  use the same constant when calling: `ctx.callActivity(NAME, …)`,
+  `ctx.callChildWorkflow(NAME, …)` and `scheduleNewWorkflow(NAME, …)`.
+  Never register or start by class alone: `registerWorkflow(Class)`,
+  `registerActivity(Class)` and `scheduleNewWorkflow(Class)` use the class's canonical
+  name, such as `io.example.HelloSaga.SagaWorkflowImpl`, which is not the Temporal type
+  name.
 - Add the Dapr Java SDK through `io.dapr:dapr-sdk-bom` and `io.dapr:dapr-sdk-workflows`,
   and add `io.dapr:testcontainers-dapr` for the test.
+- Keep the Temporal SDK, its code and its tests in the build. They are the reference the
+  port is checked against; remove them only after the port passes and the user agrees.
 - While the Temporal SDK stays in the same build, the two SDKs pull different gRPC
   versions and the Temporal tests can break. Pin one gRPC version for both, then run the
   Temporal tests again before going on.
