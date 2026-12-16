@@ -35,10 +35,8 @@ substrings that each shipped somewhere and broke.
 `check_mcp_surface.py` holds the skills, the evals and the README to the remote MCP
 surface. Every `diagrid_*` name must appear in `contracts/diagrid-mcp-tools.txt`, which
 is a copy of what the server's `tools/list` returns; update it when the server's tool list
-changes. An old `catalyst_*` tool name, or the old server key `catalyst`, fails it.
-`contracts/catalyst-mcp-tools.txt` keeps the same list under the old names, because
-plugins up to 0.8.x still call them and the server's CI checks it still serves them; leave
-it as it is until those names are retired. The gate also fails on any invocation of the
+changes. An old `catalyst_*` tool name, or the old server key `catalyst`, fails it: the
+server no longer serves those names. The gate also fails on any invocation of the
 Diagrid CLI, except the tunnel commands (install check, sign-in and the two tunnel commands) inside
 `skills/diagrid-app-tunnels/` and `evals/tunnel-*/`, on anything
 that points at a server other than the remote one, and on any host under Diagrid's

@@ -279,11 +279,10 @@ rm -rf ~/.copilot/skills/catalyst-*     # a Copilot --global install with an old
 
 0.9.0 renamed two things. A client set up for 0.8.x needs both of them changed.
 
-- **The header.** The server chooses tool names by the header a request sends. A request
-  that still sends the old `X-Catalyst-Plugin-Version` header gets the old `catalyst_*`
-  tool names. The 0.9.0 skills call only `diagrid_*` tools, so every call they make fails
-  as an unknown tool. Updating the version number on the old header does not fix this.
-  Replace the header itself with `X-Diagrid-Plugin-Version`, set to the current version:
+- **The header.** 0.9.0 renamed `X-Catalyst-Plugin-Version` to `X-Diagrid-Plugin-Version`.
+  A client that still sends the old one gets the same `diagrid_*` tools as any other, so
+  nothing breaks, but it reports the version it was set up with and not the one it runs.
+  Replace the header with `X-Diagrid-Plugin-Version`, set to the current version:
   - Codex: in `~/.codex/config.toml`, find the `http_headers` table under your Diagrid
     server and change the key to `X-Diagrid-Plugin-Version`.
   - Copilot CLI (`~/.copilot/mcp-config.json`) and VS Code (`mcp.json`): change the key
