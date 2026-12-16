@@ -134,4 +134,4 @@ calls to the first one.
   `diagrid-app-tunnels` describes.
 
 Reference: the `agents/spring-ai/enterprise-identity` quickstart in
-`diagridio/catalyst-quickstarts`.
+`diagrid-labs/diagrid-quickstarts`.

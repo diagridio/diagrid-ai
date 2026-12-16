@@ -16,7 +16,7 @@ VS Code and any client that speaks remote MCP.
 [Go](https://github.com/diagridio/go-ai),
 [Java](https://github.com/diagridio/java-ai) and
 [Rust](https://github.com/diagridio/rust-ai), and runnable examples in
-[catalyst-quickstarts](https://github.com/diagridio/catalyst-quickstarts).
+[diagrid-quickstarts](https://github.com/diagrid-labs/diagrid-quickstarts).
 
 > **Early release.** The skills drive Diagrid through the remote Diagrid MCP server:
 > you add the server and sign in once. The one exception is an app tunnel, which lets
@@ -107,7 +107,7 @@ organization; the `diagrid-app-tunnels` skill checks that both match.
 
    ```toml
    [mcp_servers.diagrid.http_headers]
-   X-Diagrid-Plugin-Version = "0.15.4"
+   X-Diagrid-Plugin-Version = "0.15.5"
    ```
 
 3. **Sign in.**
@@ -138,7 +138,7 @@ organization; the `diagrid-app-tunnels` skill checks that both match.
        "diagrid": {
          "type": "http",
          "url": "https://mcp.cloud.r1.diagrid.io/mcp",
-         "headers": { "X-Diagrid-Plugin-Version": "0.15.4" },
+         "headers": { "X-Diagrid-Plugin-Version": "0.15.5" },
          "oauthClientId": "copilot-cli",
          "tools": ["*"]
        }
@@ -167,7 +167,7 @@ organization; the `diagrid-app-tunnels` skill checks that both match.
        "diagrid": {
          "type": "http",
          "url": "https://mcp.cloud.r1.diagrid.io/mcp",
-         "headers": { "X-Diagrid-Plugin-Version": "0.15.4" },
+         "headers": { "X-Diagrid-Plugin-Version": "0.15.5" },
          "oauth": { "clientId": "vscode" }
        }
      }
@@ -316,7 +316,7 @@ end. Each is a single line, so there's nothing to paste:
   stopped.
 - `/diagrid:try-agent`: the same for a durable AI agent. It defaults to LangGraph,
   which needs no API key. Name a framework from
-  [catalyst-quickstarts](https://github.com/diagridio/catalyst-quickstarts/tree/main/agents)
+  [diagrid-quickstarts](https://github.com/diagrid-labs/diagrid-quickstarts/tree/main/agents)
   to get that one instead: `/diagrid:try-agent crewai`.
 
 In other clients, paste the matching prompt from [`commands/`](commands/). It's the same
