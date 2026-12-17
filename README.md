@@ -277,7 +277,8 @@ rm -rf ~/.copilot/skills/catalyst-*     # a Copilot --global install with an old
 
 ### Upgrading from 0.8.x
 
-0.9.0 renamed two things. A client set up for 0.8.x needs both of them changed.
+0.9.0 renamed two things. Change the server name below; change the header too, so the
+server sees the version you run.
 
 - **The header.** 0.9.0 renamed `X-Catalyst-Plugin-Version` to `X-Diagrid-Plugin-Version`.
   A client that still sends the old one gets the same `diagrid_*` tools as any other, so
