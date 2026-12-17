@@ -22,8 +22,9 @@ Checked:
                are at least one TOML (Codex) and two JSON (Copilot CLI and VS
                Code) in each file, so deleting a snippet cannot make the check pass.
 * none of them  names the old header, `X-Catalyst-Plugin-Version`. Plugins up to
-               0.8.x sent it, and the server reads it only to count them, so a
-               setup from here that sent it would be counted as one of those.
+               0.8.x sent it, and the server treats a request that sends it as a
+               0.8.x install, so a setup from here that sent it would look like
+               one of those.
                The one exception is the `Upgrading from 0.8.x`
                section of README.md and the setup skill, which has to name the
                old header to tell people to replace it. Even there, nothing may
