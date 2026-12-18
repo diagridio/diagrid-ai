@@ -64,8 +64,11 @@ which gets `IHttpClientFactory` and `ILoggerFactory` by injection:
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 
+// mcpServerName is the name of the user's MCPServer resource. Read it from configuration
+// (MCP_SERVER_NAME in the dev run file's env), never from the request or the model.
 static async Task<string> AccountSummary(
-    IHttpClientFactory httpClientFactory, ILoggerFactory loggerFactory, string accountId)
+    IHttpClientFactory httpClientFactory, ILoggerFactory loggerFactory,
+    string mcpServerName, string accountId)
 {
     var http = httpClientFactory.CreateClient(
         DiagridIdentityHttpClientServiceCollectionExtensions.DefaultClientName);
@@ -73,7 +76,7 @@ static async Task<string> AccountSummary(
     await using var transport = new HttpClientTransport(
         new HttpClientTransportOptions
         {
-            Endpoint = new Uri($"{Environment.GetEnvironmentVariable("DAPR_HTTP_ENDPOINT")}/v1.0/diagrid/mcp/crm-mcp"),
+            Endpoint = new Uri($"{Environment.GetEnvironmentVariable("DAPR_HTTP_ENDPOINT")}/v1.0/diagrid/mcp/{mcpServerName}"),
             TransportMode = HttpTransportMode.StreamableHttp,
         },
         http,
@@ -97,6 +100,12 @@ style.
 The handler reads the caller from `AsyncLocal` when each request is sent, so one shared
 client is safe under concurrency. `ownsHttpClient: false` keeps the transport from
 disposing the factory's client.
+
+## Listen port
+
+`dev run --app-port <port>` only tells Diagrid where to send requests. The app has to
+listen on that port. ASP.NET Core ignores `--app-port`, so set `ASPNETCORE_URLS`, for
+example `ASPNETCORE_URLS=http://127.0.0.1:5001`, in the dev run file's `env`.
 
 ## Traps
 
