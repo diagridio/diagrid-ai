@@ -90,7 +90,10 @@ diagrid dev run --project <project> --id <app-id> --app-port <port> --yes -- <co
   gitignored `.env` that the command itself loads:
   `-- sh -c 'set -a; . ./.env; set +a; exec <command>'`. Check that it is ignored
   (`git check-ignore .env`) and tell the user if it is not. Never let a `.env` override the
-  four values `dev run` injects. `-e NAME=value`, repeatable, is for **non-secret**
+  four values `dev run` injects: the shell form assigns every key in the file over the
+  environment. A `.env` written by `diagrid-develop` for a local run holds
+  `DAPR_API_TOKEN`, `DAPR_GRPC_ENDPOINT`, `DAPR_HTTP_ENDPOINT` and `APP_ID`; remove those
+  keys from it before tunneling the app and tell the user you did. `-e NAME=value`, repeatable, is for **non-secret**
   values only: it puts the value in the command line, the process list and the
   transcript.
 - **`--yes`** skips the confirmation prompt, which a background shell cannot answer.
@@ -173,14 +176,17 @@ diagrid call invoke post <app-id>.<path> --id <app-id> -p <project> -d '<json>' 
 
 `<path>` is the route the process serves, without the leading slash (`run` for
 `POST /run`); in `call invoke`, `-p` is the project. The request goes through Diagrid
-under that App ID, so the process's own log shows it arriving. The CLI gives up after
-about 10 seconds and retries, so a slower request fails with `Client.Timeout exceeded`
-and reaches the process two or three times. Keep the test request quick, and do not
-repeat the call to see the answer.
+under that App ID, so the process's own log shows it arriving. The CLI does not retry;
+a CLI older than 2.0.0 (check with `diagrid version`) gives up after about 20 seconds,
+and 2.0.0 or later after `--timeout` (default 5m). A slower request then fails with
+`Client.Timeout exceeded` while the process may still be working on it. Keep the test
+request quick, and do not repeat the call to see the answer.
 
 The process's answer is in the `data` field of the `-o json` output; without `-o json` the
 CLI prints only the status code, and most processes do not log their answers. **Never add
-`-v`**: it prints a curl command that carries the API token.
+`-v`**: it prints a curl command that carries the API token. The `-o json` output also has
+a `curl` field, a curl command for the same request with the token masked. Report `data`
+and the status code, and leave the `curl` field out of what you show the user.
 
 ## 4. App to app: service invocation between two local apps
 
@@ -301,6 +307,9 @@ until `diagrid_list_app_tunnels` no longer lists the App ID (section 3). Do not 
 | The MCP server answers 4xx to every tunneled request | It rejects the tunnel's `Host` header | Relax its host check for local development (section 5, step 1) |
 | The upstream sees `/mcp/mcp` | The proxy path repeated the spec URL's path | Post to the bare `/v1.0/diagrid/mcp/<name>` |
 | Every workflow start fails with `failed to create workflow instance: context canceled` | `dev run` has `--app-port`, and nothing listens on that port, so the app's health check never passes | Run it again without `--app-port` if nothing calls into the process (section 1); otherwise start the server on that port |
+| `diagrid call invoke` fails with `context deadline exceeded (Client.Timeout exceeded while awaiting headers)`, yet the app logged 200 | The CLI stopped waiting before the app answered: after about 20s on a CLI older than 2.0.0 (`diagrid version`), or after `--timeout` (default 5m) on 2.0.0 or later. It does not retry | Prove a slow call from the app's own log instead of calling again: a second call runs the work a second time. On 2.0.0 or later, pass a longer `--timeout` |
+| The caller gets `502` with `Post "http://tunnels-proxy...": EOF` about 10s into a call, yet the app logged 200 | A tunnel proxy older than `catalyst-dataplane` 1.140 cut calls through a tunnel at about 10s | Report it as a platform problem, with the call's duration and the app's log line |
+| The caller gets `504` with `the app did not respond within the App ID's clientTimeoutSeconds (<n>s)` | The app took longer than the App ID's app channel timeout | For an App ID, run `diagrid dev stop --id <app-id> -p <project>`, wait until `diagrid_list_app_tunnels` no longer lists it, raise the App's `spec.appChannelTimeoutSeconds` with `diagrid_apply`, then start `dev run` again. An `Agent` or `MCPServer` has no such setting yet: keep one call under the limit, or run the long work as a workflow and read its result |
 | `diagrid_list_app_tunnels` shows a tunnel `ready`, yet nothing arrives | The record outlived its `dev run` | Check that `dev run` is still running; start it again |
 | A workflow that calls `dapr.internal.mcp.<name>.*` stays running with nothing after `ExecutionStarted` | The workflow path does not reach an MCP server behind a tunnel | Call the server through `/v1.0/diagrid/mcp/<name>` instead (section 5) |
 | The caller's discovery is empty, or the call returns 404 | No grant for that caller | `diagrid_get_access_policy`, then `diagrid_grant_access` |
