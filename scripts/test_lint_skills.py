@@ -353,8 +353,16 @@ def main() -> int:
     ))
 
     cases.append(case(
-        "a Rules section without the blocked-call rule",
-        lambda s: write(s, "ruled", RULED.format(name="ruled", rule="- **Some rule.**")),
+        "a skill naming a Catalyst tool whose Rules section lacks the blocked-call rule",
+        lambda s: write(s, "ruled", RULED.format(name="ruled", rule="- **Some rule.**")
+                        + "\nRun `diagrid_list_projects` first.\n"),
+    ))
+
+    # A skill that uses no Catalyst tool needs no rule, Rules section or not.
+    cases.append(case(
+        "a skill naming no Catalyst tool with its own Rules section",
+        lambda s: write(s, "toolless", RULED.format(name="toolless", rule="- **Some rule.**")),
+        expect="pass",
     ))
 
     # Report. The control expects PASS; everything else expects REJECT.

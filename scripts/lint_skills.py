@@ -271,19 +271,21 @@ def check_blocked_call_rule(skill_dirs: list[Path], f: Findings) -> None:
             continue
         text = md.read_text(encoding="utf-8")
         where = str(md.relative_to(REPO))
+        # Only a skill that never touches a Catalyst tool may go without the
+        # rule, whether or not it has a `## Rules` section of its own.
+        if not (TOOL_REFERENCE.search(text) or "`diagrid_*`" in text):
+            continue
         rules = _rules_section(text)
         if rules is None:
-            # Only a skill that never touches a Catalyst tool may go without
-            # the rule. Any other skill with no `## Rules` heading has had it
-            # renamed or removed, and skipping it would let the rule go with it.
-            if TOOL_REFERENCE.search(text) or "`diagrid_*`" in text:
-                f.error(
-                    where,
-                    "names a Catalyst tool but has no `## Rules` section, so it "
-                    "cannot carry the blocked-call rule (BLOCKED_CALL_RULE in "
-                    "scripts/lint_skills.py). Restore the heading exactly as "
-                    "`## Rules`.",
-                )
+            # A skill that names a tool but has no `## Rules` heading has had
+            # it renamed or removed, and skipping it would let the rule go too.
+            f.error(
+                where,
+                "names a Catalyst tool but has no `## Rules` section, so it "
+                "cannot carry the blocked-call rule (BLOCKED_CALL_RULE in "
+                "scripts/lint_skills.py). Restore the heading exactly as "
+                "`## Rules`.",
+            )
             continue
         suffix = BLOCKED_CALL_RULE_SUFFIXES.get(skill_dir.name)
         expected = f"{rule} {suffix}" if suffix else rule
